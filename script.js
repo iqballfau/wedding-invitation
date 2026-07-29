@@ -93,40 +93,97 @@
     window.open('https://wa.me/?text=' + text, '_blank');
   });
 
-  /* ---------- 6) RSVP + Ucapan Sederhana ---------- */
-  var responses = [];
+/* ---------- 6) RSVP + Ucapan Sederhana ---------- */
   var listEl = document.getElementById('msgList');
   var emptyNote = document.getElementById('emptyNote');
 
-  function renderResponses(){
+  // PASTE URL WEB APP APPS SCRIPT DI BAWAH INI
+  var scriptURL = 'https://script.google.com/macros/s/AKfycbz3aNO3jUX_FyxKeSD2-ZLKeFv6weE8P0GFHWqnCxEIMhJIjntZRQTxJEXaF7Y7wX0u/exec'; 
+
+  // Fungsi untuk menampilkan list ucapan
+  function renderResponses(responses){
     listEl.innerHTML = '';
-    responses.forEach(function(r){
+    
+    if(!responses || responses.length === 0){
+      emptyNote.style.display = 'block';
+      return;
+    }
+    emptyNote.style.display = 'none';
+
+    // Membalik urutan agar yang terbaru (di baris bawah spreadsheet) tampil di atas
+    responses.reverse().forEach(function(r){
       var item = document.createElement('div');
       item.className = 'msg-item';
       item.innerHTML =
         '<span class="who">' + escapeHtml(r.name) + '</span>' +
         (r.msg ? '<div class="txt">' + escapeHtml(r.msg) + '</div>' : '');
-      listEl.prepend(item);
+      listEl.appendChild(item);
     });
-    emptyNote.style.display = responses.length ? 'none' : 'block';
   }
   
   function escapeHtml(str){
     var d = document.createElement('div'); d.textContent = str; return d.innerHTML;
   }
 
+  // Fungsi untuk membaca (Read) data dari Spreadsheet saat halaman dimuat
+  function fetchMessages() {
+    if(scriptURL === 'https://script.google.com/macros/s/AKfycbz3aNO3jUX_FyxKeSD2-ZLKeFv6weE8P0GFHWqnCxEIMhJIjntZRQTxJEXaF7Y7wX0u/exec') return;
+
+    fetch(scriptURL)
+      .then(response => response.json())
+      .then(data => {
+        renderResponses(data);
+      })
+      .catch(error => {
+        console.error('Gagal mengambil data:', error);
+      });
+  }
+
+  // Fungsi untuk mengirim (Write) data saat form disubmit
   document.getElementById('rsvpForm').addEventListener('submit', function(e){
     e.preventDefault();
     var name = document.getElementById('fName').value.trim();
     if (!name){ showToast('Mohon isi nama Anda.'); return; }
     var msg = document.getElementById('fMsg').value.trim();
-    responses.push({name:name, msg:msg});
-    renderResponses();
-    this.reset();
-    showToast('Terima kasih, ucapan Anda telah diterima.');
+    
+    // Loading State Button
+    var submitBtn = this.querySelector('button[type="submit"]');
+    var originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Mengirim...';
+    submitBtn.disabled = true;
+
+    var payload = { name: name, msg: msg };
+
+    // Kirim POST Request menggunakan content-type text/plain untuk bypass CORS Apps Script
+    fetch(scriptURL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if(data.status === 'success') {
+        showToast('Terima kasih, ucapan Anda telah diterima.');
+        document.getElementById('rsvpForm').reset();
+        fetchMessages(); // Refresh tampilan ucapan secara langsung
+      } else {
+        showToast('Gagal mengirim pesan.');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      showToast('Terjadi kesalahan koneksi.');
+    })
+    .finally(() => {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    });
   });
 
-  renderResponses();
+  // Panggil fetchMessages() saat web pertama kali dibuka
+  fetchMessages();
 
   /* ---------- 7) Wedding Gift: salin nomor rekening/GoPay ---------- */
   document.querySelectorAll('.gift-copy').forEach(function(btn){
