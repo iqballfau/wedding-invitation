@@ -154,10 +154,25 @@
     submitBtn.textContent = 'Mengirim...';
     submitBtn.disabled = true;
 
-    // Gunakan FormData alih-alih JSON
-    var formData = new FormData();
-    formData.append('name', name);
-    formData.append('msg', msg);
+    // Gunakan URLSearchParams agar kompatibel dengan semua browser HP
+    var urlEncodedData = new URLSearchParams();
+    urlEncodedData.append('name', name);
+    urlEncodedData.append('msg', msg);
+
+    // Kirim menggunakan format form-urlencoded
+    fetch(scriptURL, {
+      method: 'POST',
+      body: urlEncodedData,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      mode: 'no-cors'
+    })
+    .then(response => {
+      showToast('Terima kasih, ucapan Anda telah diterima.');
+      document.getElementById('rsvpForm').reset();
+      setTimeout(fetchMessages, 2000); 
+    })
 
     // Gunakan mode: 'no-cors' agar browser tidak memblokir redirect dari Google
     fetch(scriptURL, {
