@@ -1,0 +1,388 @@
+:root{
+  /* Main 45% */
+  --ivory:#F6F3ED;
+  --warm-beige:#E7E1D6;
+  --paper:#FBFAF7;
+  /* Secondary 30% */
+  --taupe:#BFAF9D;
+  --mocha:#8B735B;
+  --brown:#6B4F3B;
+  --brown-deep:#4E3A2A;
+  /* Green 20% */
+  --sage:#A8B59A;
+  --eucalyptus:#6E856F;
+  --olive:#556B4D;
+  /* Accent 5% — reserved for romantic focal points only */
+  --dusty-pink:#D8A8A4;
+  --blush-pink:#F2C7C4;
+
+  --ink:#3A2E22;
+  --muted:#8B735B;
+  --line: rgba(107,79,59,0.18);
+  --radius: 18px;
+  --maxw: 460px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'Poppins', sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(242,199,196,0.16), transparent 45%),
+    linear-gradient(180deg, var(--brown-deep), var(--brown) 60%, #2E2115);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body.locked{overflow:hidden; height:100vh;}
+.frame{
+  max-width:var(--maxw);
+  margin:0 auto;
+  background:var(--paper);
+  min-height:100vh;
+  position:relative;
+  box-shadow:0 30px 80px rgba(0,0,0,0.45);
+}
+
+/* ---------- ornament (signature element) ---------- */
+.vine{ display:block; }
+.vine path{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-dasharray:600;
+  stroke-dashoffset:600;
+}
+.vine.drawn path{
+  animation: draw 2.6s ease forwards;
+}
+@keyframes draw{ to{ stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: reduce){
+  .vine path{ animation:none !important; stroke-dashoffset:0 !important; }
+}
+
+.divider{ display:flex; justify-content:center; margin:34px 0; color:var(--eucalyptus); opacity:0.75;}
+.divider svg{ width:110px; height:26px; }
+
+/* ---------- cover ---------- */
+#cover{
+  position:fixed; inset:0;
+  max-width:var(--maxw); margin:0 auto;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(242,199,196,0.20), transparent 50%),
+    linear-gradient(180deg, var(--brown-deep), var(--brown));
+  color:var(--ivory);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:40px 32px;
+  z-index:40;
+  transition: transform .9s cubic-bezier(.65,0,.35,1), opacity .9s ease;
+}
+#cover.opened{ transform:translateY(-100%); opacity:0; pointer-events:none; }
+#cover .vine{ color:var(--sage); width:150px; margin-bottom:18px; }
+.eyebrow{
+  font-size:11px; letter-spacing:.32em; text-transform:uppercase;
+  color:var(--warm-beige); font-weight:500;
+}
+.cover-names{
+  font-family:'Cormorant Garamond', serif;
+  font-size:44px; line-height:1.15; margin:14px 0 8px;
+}
+.cover-date{ font-size:13px; letter-spacing:.08em; color:var(--warm-beige); margin-bottom:26px; }
+.to-line{ font-size:12px; color:rgba(231,225,214,0.75); margin-bottom:4px; }
+.to-name{ font-family:'Cormorant Garamond', serif; font-style:italic; font-size:22px; margin-bottom:28px; color:var(--blush-pink); }
+.btn{
+  font-family:'Poppins', sans-serif; font-size:13px; letter-spacing:.06em;
+  border:1px solid var(--warm-beige); background:transparent; color:var(--ivory);
+  padding:13px 30px; border-radius:999px; cursor:pointer;
+  display:inline-flex; align-items:center; gap:10px;
+  transition: background .25s ease, color .25s ease;
+}
+.btn:hover{ background:var(--warm-beige); color:var(--brown-deep); }
+.btn.solid{ background:var(--brown); border-color:var(--brown); color:var(--paper); }
+.btn.solid:hover{ background:var(--olive); border-color:var(--olive); color:var(--ivory); }
+.btn.ghost{ border-color:var(--line); color:var(--brown); }
+.btn.ghost:hover{ background:var(--brown); color:var(--ivory); border-color:var(--brown); }
+.btn:disabled{ opacity:.5; cursor:default; }
+
+/* ---------- music toggle ---------- */
+#musicToggle{
+  position:fixed; right:calc(50% - var(--maxw)/2 + 16px); bottom:22px;
+  width:44px; height:44px; border-radius:50%;
+  background:var(--brown); color:var(--ivory); border:1px solid var(--warm-beige);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  z-index:30; box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+#musicToggle svg{ width:18px; height:18px; }
+#musicToggle.spinning svg{ animation: spin 3.5s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+@media (max-width: 520px){
+  #musicToggle{ right:16px; }
+}
+
+/* ---------- sections ---------- */
+section{ padding:56px 28px; text-align:center; position: relative; }
+.section-label{ font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--mocha); margin-bottom:10px;}
+.section-title{ font-family:'Cormorant Garamond', serif; font-size:30px; margin:0 0 18px; color:var(--brown);}
+p.lead{ color:var(--muted); font-size:14px; line-height:1.85; max-width:340px; margin:0 auto; }
+
+/* ---------- Section Hero / Opening ---------- */
+#hero {
+  position: relative;
+  background: transparent; /* Hilangkan background */
+  padding-top: 2; /* Mentok atas */
+  padding-bottom: 40px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Pengaturan Foto Buzz ujung ke ujung */
+.buzz-bg-wrapper {
+  position: relative; /* Menyesuaikan tinggi alami gambar */
+  width: 100%;
+  z-index: 0;
+}
+
+.buzz-bg-wrapper .buzz-bg {
+  width: 100%;
+ /*  aspect-ratio: 19 / 12;*/
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Gradiasi efek pudar SEDIKIT SAJA pada kaki Buzz */
+.buzz-bg-wrapper::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 35%; /* Hanya 35% dari bawah gambar (area kaki) */
+  background: linear-gradient(to bottom, transparent 0%, var(--paper) 100%);
+}
+
+/* Memastikan teks berada di tengah dan ditarik agar tidak jauh dari gambar */
+#hero .hero-content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  width: 100%;
+  padding: 0 20px;
+  margin-top: -50px; /* Menarik teks ke atas agar menempel/menimpa dengan gradasi kaki Buzz */
+}
+
+#hero .vine { color: var(--eucalyptus); width: 120px; margin: 0 auto 18px; }
+#hero .names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 40px; color: var(--brown); margin: 6px 0 14px; }
+#hero .quote { font-family: 'Cormorant Garamond', serif; font-size: 17px; line-height: 1.7; color: var(--ink); max-width: 320px; margin: 0 auto; }
+#hero .quote-by { font-size: 11px; color: var(--muted); margin-top: 10px; letter-spacing: .05em; }
+
+/* countdown */
+.countdown{ display:flex; justify-content:center; gap:10px; margin-top:22px; }
+.countdown .box{
+  background:var(--ivory); border:1px solid var(--line); border-radius:14px;
+  width:72px; padding:14px 0;
+}
+.countdown .num{ font-family:'Cormorant Garamond', serif; font-size:28px; color:var(--brown); font-weight:600; }
+.countdown .lbl{ font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+
+/* event cards */
+.event-card{
+  background:var(--ivory); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 22px; margin-top:18px; text-align:left;
+}
+.event-card .ico{ width:30px; height:30px; color:var(--eucalyptus); margin-bottom:12px; }
+.event-card h3{ font-family:'Cormorant Garamond', serif; font-size:22px; margin:0 0 6px; color:var(--brown);}
+.event-card .when{ font-size:13px; color:var(--ink); margin-bottom:2px; }
+.event-card .where{ font-size:12.5px; color:var(--muted); line-height:1.6; }
+
+.rundown{ margin-top:26px; text-align:left; }
+.rundown-item{ display:flex; gap:14px; padding:10px 0; border-bottom:1px dashed var(--line); }
+.rundown-item:last-child{ border-bottom:none; }
+.rundown-time{ font-family:'Cormorant Garamond', serif; font-weight:600; color:var(--mocha); width:78px; flex:none; font-size:15px;}
+.rundown-what{ font-size:13px; color:var(--ink); }
+
+.loc-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:20px; }
+
+/* ---------- gallery ---------- */
+.gallery{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+
+/* Mengganti pengaturan placeholder (.ph) menjadi tag gambar asli (.gal-img) */
+.gal-img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover; /* Agar gambar tidak gepeng dan otomatis menyesuaikan bingkai */
+  border-radius: 12px;
+  border: 1.5px solid var(--olive); /* Disesuaikan agar matching dengan cover depan */
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  display: block;
+}
+
+/* RSVP */
+form#rsvpForm{ text-align:left; margin-top:22px; display:flex; flex-direction:column; gap:14px; }
+.field label{ display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+.field input[type=text], .field textarea{
+  width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 13px;
+  font-family:'Poppins',sans-serif; font-size:13.5px; color:var(--ink); background:var(--paper);
+}
+.field textarea{ resize:vertical; min-height:70px; }
+
+.msg-list{ margin-top:18px; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.msg-item{ background:var(--ivory); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+.msg-item .who{ font-size:13px; font-weight:600; color:var(--brown); }
+.msg-item .txt{ font-size:12.5px; color:var(--ink); margin-top:5px; line-height:1.6; }
+.empty-note{ font-size:12.5px; color:var(--muted); margin-top:16px; }
+
+footer {
+  padding: 60px 28px 70px;
+  text-align: center;
+  /* Menambahkan sedikit overlay gelap agar teks tetap terbaca di atas gambar */
+  background: linear-gradient(rgba(78, 58, 42, 0.7), rgba(46, 33, 21, 0.9)), url('src/background.avif') center/cover no-repeat;
+  color: var(--ivory);
+  position: relative;
+}
+
+footer .vine { color: var(--sage); width: 120px; margin: 0 auto 16px; }
+footer .names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 26px; margin-bottom: 6px; }
+footer .thanks { font-size: 12.5px; color: rgba(231,225,214,0.9); max-width: 280px; margin: 0 auto 22px; line-height: 1.8; }
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px);
+  background: #4CAF50; /* Diubah menjadi Hijau */
+  color:#FFFFFF; padding:11px 18px; border-radius:999px;
+  font-size:13px; font-weight: 500; opacity:0; pointer-events:none; transition:all .35s ease; z-index:60;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ---------- profil mempelai ---------- */
+.profile-card{
+  background:var(--ivory); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px 22px; margin-top:20px; text-align:center;
+}
+.profile-card .p-name{ font-family:'Cormorant Garamond', serif; font-size:24px; color:var(--brown); }
+.profile-card .p-order{ font-size:12px; color:var(--muted); margin-top:6px; }
+.profile-card .p-parents{ font-size:13px; color:var(--ink); margin-top:10px; line-height:1.7; }
+.profile-card .p-ig{ display:inline-block; margin-top:12px; font-size:12px; color:var(--eucalyptus); text-decoration:none; letter-spacing:.03em; }
+.profile-card .p-ig:hover{ text-decoration:underline; }
+.couple-and{ font-family:'Cormorant Garamond', serif; font-style:italic; font-size:24px; color:var(--dusty-pink); margin:14px 0; }
+
+/* ---------- love story ---------- */
+.story-item{ margin-top:28px; text-align:left; }
+.story-item h3{ font-family:'Cormorant Garamond', serif; font-size:20px; color:var(--brown); margin:0 0 10px; text-align:center; }
+.story-item p.lead{ text-align:left; max-width:none; }
+.story-quote{ margin-top:16px; font-family:'Cormorant Garamond', serif; font-style:italic; font-size:15px; color:var(--mocha); text-align:center; line-height:1.6; }
+.story-quote span{ display:block; font-size:11px; font-style:normal; letter-spacing:.05em; color:var(--muted); margin-top:8px; }
+
+/* ---------- wedding gift ---------- */
+.gift-card{
+  background:var(--ivory); border:1px solid var(--line); border-radius:var(--radius);
+  padding:22px 20px; margin-top:16px; text-align:left;
+}
+.gift-card .g-bank{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mocha); font-weight:500; }
+/* Font nomor rekening disamakan dengan teks A.n (Poppins) */
+.gift-card .g-num{ font-family:'Poppins', sans-serif; font-weight: 600; font-size:17px; color:var(--brown); margin-top:8px; letter-spacing:.05em; }
+.gift-card .g-name{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+.gift-card .btn{ margin-top:14px; width:100%; justify-content:center; font-size:12px; padding:10px 20px; }
+
+/* Styling Khusus Bank Jago (Oranye/Kuning) */
+.gift-card.jago { background-color: #FFF3E0; border-color: #FF9800; }
+.gift-card.jago .g-bank { color: #F57C00; }
+.gift-card.jago .g-num, .gift-card.jago .g-name { color: #4E3A2A; }
+.gift-card.jago .btn.ghost { border-color: #FF9800; color: #E65100; }
+.gift-card.jago .btn.ghost:hover { background-color: #FF9800; color: #FFF; }
+
+/* Styling Khusus GoPay (Biru Terang) */
+.gift-card.gopay { background-color: #E1F5FE; border-color: #00AED6; }
+.gift-card.gopay .g-bank { color: #008CAB; }
+.gift-card.gopay .g-num, .gift-card.gopay .g-name { color: #4E3A2A; }
+.gift-card.gopay .btn.ghost { border-color: #00AED6; color: #008CAB; }
+.gift-card.gopay .btn.ghost:hover { background-color: #00AED6; color: #FFF; }
+
+.gift-address{
+  background:var(--warm-beige); border-radius:var(--radius); padding:22px 20px; margin-top:18px; text-align:left;
+}
+.gift-address .g-label{ font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--mocha); font-weight:500; }
+.gift-address .g-text{ font-size:13px; color:var(--ink); line-height:1.7; margin-top:8px; }
+.gift-address .btn{ margin-top:14px; width:100%; justify-content:center; font-size:12px; padding:10px 20px; }
+
+/* ---------- Bingkai Foto Cover Landscape ---------- */
+.cover-frame {
+  width: 260px;
+  aspect-ratio: 4/3; 
+  border: 2px solid var(--olive); /* Mengubah warna bingkai jadi Hijau Olive */
+  padding: 6px; 
+  border-radius: 12px;
+  margin-bottom: 24px;
+  background: transparent;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  opacity: 0;
+}
+.cover-frame.drawn-fade {
+  animation: fadeIn 2s ease forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+.cover-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Pastikan kartunya punya position relative */
+.profile-card {
+  position: relative;
+  background: var(--ivory); 
+  border: 1px solid var(--line); 
+  border-radius: var(--radius);
+  padding: 26px 22px; 
+  margin-top: 20px; 
+  text-align: center;
+}
+
+/* ---------- Ornamen Toy Story ---------- */
+.ts-char {
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.15));
+}
+
+.woody { 
+  position: absolute;
+  width: 85px; 
+  bottom: -15px; 
+  right: -10px; 
+  transform: rotate(-5deg); 
+}
+.jessie { 
+  position: absolute;
+  width: 85px; 
+  top: -25px; 
+  left: -15px; 
+  transform: rotate(-1deg); 
+}
+/* ---------- Foto Buzz (Opening) ---------- */
+.buzz { 
+  position: relative;
+  display: block;
+  margin: 0 auto 16px auto;
+  width: 180px; 
+  opacity: 1;
+  z-index: 5;
+}
+.slinky { 
+  position: relative;
+  display: block;
+  margin: 15px auto -15px auto; /* Margin negatif agar lebih rapat ke text */
+  width: 120px; 
+}
+.rex { 
+  position: absolute;
+  width: 90px; 
+  top: 20px; /* Sejajar dengan padding atas (56px) + margin */
+  left: 25px; 
+  transform: scaleX(-1) rotate(1deg); 
+}
