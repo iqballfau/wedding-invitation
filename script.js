@@ -93,11 +93,11 @@
     window.open('https://wa.me/?text=' + text, '_blank');
   });
 
-/* ---------- 6) RSVP + Ucapan Sederhana ---------- */
+  /* ---------- 6) RSVP + Ucapan Sederhana ---------- */
   var listEl = document.getElementById('msgList');
   var emptyNote = document.getElementById('emptyNote');
 
-  // PASTE URL WEB APP APPS SCRIPT DI BAWAH INI
+  // URL Web App Apps Script Anda
   var scriptURL = 'https://script.google.com/macros/s/AKfycbz3aNO3jUX_FyxKeSD2-ZLKeFv6weE8P0GFHWqnCxEIMhJIjntZRQTxJEXaF7Y7wX0u/exec'; 
 
   // Fungsi untuk menampilkan list ucapan
@@ -127,9 +127,12 @@
 
   // Fungsi untuk membaca (Read) data dari Spreadsheet saat halaman dimuat
   function fetchMessages() {
-    if(scriptURL === 'https://script.google.com/macros/s/AKfycbz3aNO3jUX_FyxKeSD2-ZLKeFv6weE8P0GFHWqnCxEIMhJIjntZRQTxJEXaF7Y7wX0u/exec') return;
+    if(!scriptURL) return; // <-- PERBAIKAN: Hanya berhenti jika scriptURL KOSONG
 
-    fetch(scriptURL)
+    // Tambahkan parameter waktu unik agar browser memotong cache dan menarik data riwayat terbaru
+    var urlFetch = scriptURL + '?t=' + new Date().getTime();
+
+    fetch(urlFetch)
       .then(response => response.json())
       .then(data => {
         renderResponses(data);
@@ -140,7 +143,7 @@
   }
 
   // Fungsi untuk mengirim (Write) data saat form disubmit
-document.getElementById('rsvpForm').addEventListener('submit', function(e){
+  document.getElementById('rsvpForm').addEventListener('submit', function(e){
     e.preventDefault();
     var name = document.getElementById('fName').value.trim();
     if (!name){ showToast('Mohon isi nama Anda.'); return; }
@@ -163,13 +166,11 @@ document.getElementById('rsvpForm').addEventListener('submit', function(e){
       mode: 'no-cors'
     })
     .then(response => {
-      // Karena menggunakan 'no-cors', response JSON tidak bisa dibaca (opaque response).
-      // Tapi jika berhasil masuk ke '.then', artinya request berhasil dikirim ke Google.
       showToast('Terima kasih, ucapan Anda telah diterima.');
       document.getElementById('rsvpForm').reset();
       
-      // Beri jeda sedikit agar Google Sheets selesai menulis data, lalu ambil data baru
-      setTimeout(fetchMessages, 1000); 
+      // Beri jeda 2 detik (2000ms) agar Google Sheets selesai menulis data, lalu ambil data baru
+      setTimeout(fetchMessages, 2000); 
     })
     .catch(error => {
       console.error('Error:', error);
@@ -180,6 +181,7 @@ document.getElementById('rsvpForm').addEventListener('submit', function(e){
       submitBtn.disabled = false;
     });
   });
+  
   // Panggil fetchMessages() saat web pertama kali dibuka
   fetchMessages();
 
