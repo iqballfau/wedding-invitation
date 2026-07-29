@@ -140,37 +140,36 @@
   }
 
   // Fungsi untuk mengirim (Write) data saat form disubmit
-  document.getElementById('rsvpForm').addEventListener('submit', function(e){
+document.getElementById('rsvpForm').addEventListener('submit', function(e){
     e.preventDefault();
     var name = document.getElementById('fName').value.trim();
     if (!name){ showToast('Mohon isi nama Anda.'); return; }
     var msg = document.getElementById('fMsg').value.trim();
     
-    // Loading State Button
     var submitBtn = this.querySelector('button[type="submit"]');
     var originalText = submitBtn.textContent;
     submitBtn.textContent = 'Mengirim...';
     submitBtn.disabled = true;
 
-    var payload = { name: name, msg: msg };
+    // Gunakan FormData alih-alih JSON
+    var formData = new FormData();
+    formData.append('name', name);
+    formData.append('msg', msg);
 
-    // Kirim POST Request menggunakan content-type text/plain untuk bypass CORS Apps Script
+    // Gunakan mode: 'no-cors' agar browser tidak memblokir redirect dari Google
     fetch(scriptURL, {
       method: 'POST',
-      body: JSON.stringify(payload),
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      }
+      body: formData,
+      mode: 'no-cors'
     })
-    .then(response => response.json())
-    .then(data => {
-      if(data.status === 'success') {
-        showToast('Terima kasih, ucapan Anda telah diterima.');
-        document.getElementById('rsvpForm').reset();
-        fetchMessages(); // Refresh tampilan ucapan secara langsung
-      } else {
-        showToast('Gagal mengirim pesan.');
-      }
+    .then(response => {
+      // Karena menggunakan 'no-cors', response JSON tidak bisa dibaca (opaque response).
+      // Tapi jika berhasil masuk ke '.then', artinya request berhasil dikirim ke Google.
+      showToast('Terima kasih, ucapan Anda telah diterima.');
+      document.getElementById('rsvpForm').reset();
+      
+      // Beri jeda sedikit agar Google Sheets selesai menulis data, lalu ambil data baru
+      setTimeout(fetchMessages, 1000); 
     })
     .catch(error => {
       console.error('Error:', error);
@@ -181,7 +180,6 @@
       submitBtn.disabled = false;
     });
   });
-
   // Panggil fetchMessages() saat web pertama kali dibuka
   fetchMessages();
 
