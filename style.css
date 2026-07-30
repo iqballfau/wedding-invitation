@@ -229,7 +229,29 @@ form#rsvpForm{ text-align:left; margin-top:22px; display:flex; flex-direction:co
 }
 .field textarea{ resize:vertical; min-height:70px; }
 
-.msg-list{ margin-top:18px; display:flex; flex-direction:column; gap:10px; text-align:left; }
+.msg-list { 
+  margin-top: 18px; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 10px; 
+  text-align: left; 
+  max-height: 350px; /* Membatasi tinggi kotak ucapan */
+  overflow-y: auto; /* Menambahkan scroll otomatis jika teks melebihi kotak */
+  padding-right: 8px; /* Memberi jarak agar teks tidak menabrak scrollbar */
+}
+
+/* Mempercantik tampilan Scrollbar */
+.msg-list::-webkit-scrollbar {
+  width: 6px;
+}
+.msg-list::-webkit-scrollbar-track {
+  background: var(--warm-beige);
+  border-radius: 10px;
+}
+.msg-list::-webkit-scrollbar-thumb {
+  background: var(--mocha);
+  border-radius: 10px;
+}
 .msg-item{ background:var(--ivory); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
 .msg-item .who{ font-size:13px; font-weight:600; color:var(--brown); }
 .msg-item .txt{ font-size:12.5px; color:var(--ink); margin-top:5px; line-height:1.6; }
