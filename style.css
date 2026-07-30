@@ -236,17 +236,20 @@ form#rsvpForm{ text-align:left; margin-top:22px; display:flex; flex-direction:co
   gap: 10px; 
   text-align: left; 
   max-height: 350px; /* Membatasi tinggi kotak ucapan */
-  overflow-y: auto; /* Menambahkan scroll otomatis jika teks melebihi kotak */
-  padding-right: 8px; /* Memberi jarak agar teks tidak menabrak scrollbar */
+  overflow-y: auto; /* Menambahkan scroll otomatis */
+  padding: 14px; /* Memberikan ruang di dalam kotak agar teks tidak menempel ke garis */
+  border: 1px solid var(--line); /* Menambahkan border kecoklatan sesuai tema */
+  border-radius: 14px; /* Membuat ujung kotak melengkung */
+  background: var(--paper); /* Latar belakang sedikit berbeda agar kotak menonjol */
 }
 
-/* Mempercantik tampilan Scrollbar */
+/* Mempercantik tampilan Scrollbar di dalam kotak RSVP */
 .msg-list::-webkit-scrollbar {
   width: 6px;
 }
 .msg-list::-webkit-scrollbar-track {
-  background: var(--warm-beige);
-  border-radius: 10px;
+  background: transparent;
+  margin: 8px 0; /* Memberi jarak atas dan bawah pada scrollbar */
 }
 .msg-list::-webkit-scrollbar-thumb {
   background: var(--mocha);
@@ -269,14 +272,28 @@ footer {
 footer .vine { color: var(--sage); width: 120px; margin: 0 auto 16px; }
 footer .names { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 26px; margin-bottom: 6px; }
 footer .thanks { font-size: 12.5px; color: rgba(231,225,214,0.9); max-width: 280px; margin: 0 auto 22px; line-height: 1.8; }
-.toast{
-  position:fixed; left:50%; bottom:28px; transform:translate(-50%, 20px);
-  background: #4CAF50; /* Diubah menjadi Hijau */
-  color:#FFFFFF; padding:11px 18px; border-radius:999px;
-  font-size:13px; font-weight: 500; opacity:0; pointer-events:none; transition:all .35s ease; z-index:60;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+.toast {
+  position: fixed; 
+  left: 50%; 
+  bottom: 28px; 
+  transform: translate(-50%, 20px);
+  background: var(--olive); /* Mengubah warna hijau terang menjadi hijau olive sesuai palet tema Anda */
+  color: var(--ivory); /* Mengubah teks menjadi warna ivory (krem terang) */
+  padding: 11px 18px; 
+  border-radius: 999px;
+  font-size: 13px; 
+  font-weight: 500; 
+  opacity: 0; 
+  pointer-events: none; 
+  transition: all .35s ease; 
+  z-index: 60;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  border: 1px solid var(--sage); /* Menambahkan outline tipis yang elegan */
 }
-.toast.show{ opacity:1; transform:translate(-50%, 0); }
+.toast.show { 
+  opacity: 1; 
+  transform: translate(-50%, 0); 
+}
 
 /* ---------- profil mempelai ---------- */
 .profile-card{
