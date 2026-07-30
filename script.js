@@ -110,7 +110,6 @@
     }
     emptyNote.style.display = 'none';
 
-    // Membalik urutan agar yang terbaru (di baris bawah spreadsheet) tampil di atas
     responses.reverse().forEach(function(r){
       var item = document.createElement('div');
       item.className = 'msg-item';
@@ -125,11 +124,10 @@
     var d = document.createElement('div'); d.textContent = str; return d.innerHTML;
   }
 
-  // Fungsi untuk membaca (Read) data dari Spreadsheet saat halaman dimuat
+  // Fungsi untuk membaca (Read) data dari Spreadsheet
   function fetchMessages() {
-    if(!scriptURL) return; // <-- PERBAIKAN: Hanya berhenti jika scriptURL KOSONG
+    if(!scriptURL) return;
 
-    // Tambahkan parameter waktu unik agar browser memotong cache dan menarik data riwayat terbaru
     var urlFetch = scriptURL + '?t=' + new Date().getTime();
 
     fetch(urlFetch)
@@ -154,12 +152,19 @@
     submitBtn.textContent = 'Mengirim...';
     submitBtn.disabled = true;
 
-    // Gunakan URLSearchParams agar kompatibel dengan semua browser HP
+    // --- EFEK REALTIME: Langsung tampilkan pesan di layar sebelum dikirim ke server ---
+    emptyNote.style.display = 'none';
+    var tempItem = document.createElement('div');
+    tempItem.className = 'msg-item';
+    tempItem.innerHTML = '<span class="who">' + escapeHtml(name) + '</span><div class="txt">' + escapeHtml(msg) + '</div>';
+    listEl.prepend(tempItem); // Masukkan di urutan paling atas
+
+    // Siapkan data
     var urlEncodedData = new URLSearchParams();
     urlEncodedData.append('name', name);
     urlEncodedData.append('msg', msg);
 
-    // Kirim menggunakan format form-urlencoded
+    // Kirim ke Spreadsheet
     fetch(scriptURL, {
       method: 'POST',
       body: urlEncodedData,
@@ -168,23 +173,11 @@
       },
       mode: 'no-cors'
     })
-    .then(response => {
-      showToast('Terima kasih, ucapan Anda telah diterima.');
-      document.getElementById('rsvpForm').reset();
-      setTimeout(fetchMessages, 2000); 
-    })
-
-    // Gunakan mode: 'no-cors' agar browser tidak memblokir redirect dari Google
-    fetch(scriptURL, {
-      method: 'POST',
-      body: formData,
-      mode: 'no-cors'
-    })
-    .then(response => {
+    .then(() => {
       showToast('Terima kasih, ucapan Anda telah diterima.');
       document.getElementById('rsvpForm').reset();
       
-      // Beri jeda 2 detik (2000ms) agar Google Sheets selesai menulis data, lalu ambil data baru
+      // Sinkronisasi ulang dengan server setelah 2 detik
       setTimeout(fetchMessages, 2000); 
     })
     .catch(error => {
@@ -199,6 +192,9 @@
   
   // Panggil fetchMessages() saat web pertama kali dibuka
   fetchMessages();
+
+  // Panggil fetchMessages() secara otomatis setiap 10 detik agar chat tersinkronisasi (Realtime untuk tamu lain)
+  setInterval(fetchMessages, 10000);
 
   /* ---------- 7) Wedding Gift: salin nomor rekening/GoPay ---------- */
   document.querySelectorAll('.gift-copy').forEach(function(btn){
