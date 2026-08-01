@@ -4,7 +4,10 @@
   /* ---------- 1) Nama tamu dari parameter URL ---------- */
   function getGuestName(){
     var params = new URLSearchParams(window.location.search);
-    var keys = ['to','dear','kepada'];
+    
+    // Parameter 'guest' ditambahkan di sini agar sinkron dengan Google Sheets
+    var keys = ['guest', 'to', 'dear', 'kepada']; 
+    
     for (var i=0;i<keys.length;i++){
       var v = params.get(keys[i]);
       if (v && v.trim()) return v.trim();
