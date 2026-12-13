@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+// Pindai sisa template/acara lama (tanpa dependency).
+// Jalankan: node scripts/check-leftovers.mjs
+// Keluar dengan kode 1 bila ada temuan GAGAL. PERINGATAN tidak menggagalkan.
+// Catatan: hanya pola penanda, tidak ada nomor rekening/data pribadi di sini.
+
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join, relative, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
+const SELF = 'scripts/check-leftovers.mjs';
+const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.md', '.txt', '.xml', '.webmanifest', '.svg']);
+const SKIP_DIRS = new Set(['.git', 'node_modules']);
+
+// Pola sisa template lama -> GAGAL bila ditemukan.
+const FAIL = [
+  [/April\s*(&|&amp;)\s*Iqbal/i, 'urutan nama lama "April & Iqbal" (seharusnya Iqbal & Aprilivia)'],
+  [/The Wedding of/i, 'judul lama "The Wedding of"'],
+  [/24\s+Januari/i, 'tanggal lama 24 Januari'],
+  [/2027-01-24/, 'tanggal lama 2027-01-24 (countdown)'],
+  [/17[.:]00/, 'jam lama 17.00'],
+  [/Resepsi/i, 'resepsi (acara hanya akad)'],
+  [/\b(Buzz|Woody|Jessie|Slinky)\b/i, 'karakter kartun template lama'],
+  [/\bRex\b/, 'karakter kartun template lama (Rex)'],
+  [/Toy\s*Story/i, 'tema template lama'],
+  [/\.ts-char\b|buzz-bg/, 'kelas CSS ornamen kartun'],
+  [/Poppins/i, 'font lama Poppins'],
+  [/\.(jago|gopay)\b/, 'kelas warna brand kartu hadiah lama'],
+  [/background\.avif/, 'rujukan latar footer lama'],
+  [/user-scalable\s*=\s*no/i, 'viewport memblokir zoom'],
+];
+
+// Perlu konfirmasi pemilik -> PERINGATAN saja.
+const WARN = [
+  [/Ponyo|Nagreg|Kabupaten Bandung/i, 'lokasi akad belum dikonfirmasi (alamat bukan di Garut)'],
+  [/undangan\.example/, 'domain placeholder (ganti dengan domain produksi)'],
+];
+
+// Berkas lama yang tidak boleh ada lagi.
+const FORBIDDEN_FILES = [/(^|\/)\.DS_Store$/, /^src\/(buzz|woody|jessie|rex|slinky)\.png$/];
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name)) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(relative(ROOT, p).split('\\').join('/'));
+  }
+  return out;
+}
+
+const files = walk(ROOT);
+const fails = [];
+const warns = [];
+
+for (const f of files) {
+  if (FORBIDDEN_FILES.some((re) => re.test(f))) fails.push(`${f}: berkas template lama masih ada`);
+  if (f === SELF || !TEXT_EXT.has(extname(f).toLowerCase())) continue;
+  if (f.startsWith('docs/')) continue; // dokumentasi boleh menyebut pola sebagai contoh
+  const lines = readFileSync(join(ROOT, f), 'utf8').split('\n');
+  lines.forEach((line, i) => {
+    for (const [re, why] of FAIL) if (re.test(line)) fails.push(`${f}:${i + 1}: ${why}`);
+    for (const [re, why] of WARN) if (re.test(line)) warns.push(`${f}:${i + 1}: ${why}`);
+  });
+}
+
+// Aset di src/ yang tidak dirujuk lagi (PERINGATAN, untuk ditinjau sebelum dihapus).
+const refText = ['index.html', 'style.css', 'script.js', 'config.js', 'reveal.js']
+  .filter((f) => existsSync(join(ROOT, f)))
+  .map((f) => readFileSync(join(ROOT, f), 'utf8'))
+  .join('\n');
+for (const f of files.filter((x) => x.startsWith('src/'))) {
+  if (!refText.includes(f)) warns.push(`${f}: aset tidak dirujuk (tinjau sebelum dihapus)`);
+}
+
+if (warns.length) {
+  console.log('PERINGATAN (tidak menggagalkan):');
+  for (const w of warns) console.log('  - ' + w);
+}
+if (fails.length) {
+  console.error('\nGAGAL: sisa template lama ditemukan:');
+  for (const e of fails) console.error('  - ' + e);
+  process.exit(1);
+}
+console.log(`\nBersih: tidak ada sisa template lama di ${files.length} berkas yang dipindai.`);

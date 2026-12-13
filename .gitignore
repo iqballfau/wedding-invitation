@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+# Editor / OS
+Thumbs.db
+*.swp
+# Lokal
+node_modules/
+.env*
