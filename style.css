@@ -290,6 +290,15 @@ section > .orn-divider, .frame > main > .orn-divider{ margin:0 auto; }
   .to-block{ margin:var(--sp-4) auto; padding:var(--sp-3) var(--sp-2); }
 }
 
+@media (max-height: 600px){
+  .cover-card{ padding:var(--sp-6) var(--sp-4) var(--sp-5); --st-corner-size:16px; }
+  .cover-card .orn-divider{ margin:var(--sp-2) auto var(--sp-3); }
+  .cover-names{ --names-size:38px; }
+  .full-names{ font-size:var(--fs-18); margin-top:var(--sp-3); }
+  .to-block{ margin:var(--sp-3) auto; padding:var(--sp-2); }
+  .to-name{ font-size:var(--fs-20); }
+}
+
 /* =========================================================
    HERO / PEMBUKA
    ========================================================= */
