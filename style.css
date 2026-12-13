@@ -379,19 +379,6 @@ section > .orn-divider, .frame > main > .orn-divider{ margin:0 auto; }
 .event-place{ margin:0; font-size:var(--fs-16); font-weight:600; color:rgb(var(--inv-ink)); }
 .event-address{ margin:var(--sp-1) auto 0; max-width:32ch; font-size:var(--fs-14); line-height:1.6; color:rgb(var(--inv-taupe)); }
 
-.map-frame{
-  position:relative; overflow:hidden;
-  height:220px; margin-top:var(--sp-5);
-  border:1px solid rgb(var(--inv-gold-deep) / .8); border-radius:var(--radius-sm);
-  background:rgb(var(--inv-cream));
-  box-shadow:var(--shadow-paper);
-}
-/* potong bilah atas & bawah peta tersemat (perilaku lama dipertahankan) */
-.map-frame iframe{ position:absolute; top:-10px; left:0; width:100%; height:280px; border:0; }
-.map-frame::after{       /* passe-partout krem tipis di tepi peta */
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
-  box-shadow:inset 0 0 0 5px rgb(var(--inv-cream)), inset 0 0 0 6px rgb(var(--inv-gold) / .7);
-}
 .loc-actions{ display:flex; flex-wrap:wrap; gap:var(--sp-3); justify-content:center; margin-top:var(--sp-5); }
 
 .intimate-note{ margin:var(--sp-10) auto 0; max-width:32ch; }

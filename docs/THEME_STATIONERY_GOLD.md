@@ -70,9 +70,10 @@ Semua teks ada di `index.html` (cari nama section: `#cover`, `#hero`, `#profil`,
 | Tanggal/jam di tampilan | `index.html` (cover, hero, kartu acara) |
 | Target countdown | `script.js` → `new Date('2027-01-10T08:00:00+07:00')` |
 | Teks bagikan WhatsApp | `script.js` → blok "Bagikan via WhatsApp" |
-| Lokasi akad | `index.html` → `.event-place`, `.event-address`, `<iframe>` peta; `script.js` → `mapLink` |
+| Lokasi akad | `index.html` → `.event-place`, `.event-address`, tombol "Buka Google Maps" (`.loc-actions a`); `script.js` → `mapLink` (keduanya harus sama) |
 | Rekening/e-wallet | `index.html` → `.gift-card` (`.g-num` tampilan dan `data-copy` yang disalin harus sama) |
 | Alamat kirim | `index.html` → `.gift-address .g-text`; `script.js` → `addr` (teks yang disalin) |
+| Domain (canonical, `og:url`, `og:image`, `twitter:image`) | `index.html` bagian `<head>`: `https://undangan.iqbalfauzan.my.id/` |
 | Foto galeri | `src/galeri/imgN-480.avif` dan `-960.avif` (rasio 3:4) |
 | Gambar pratinjau tautan | `src/og-image.jpg` (1200x630, JPEG progresif, <= 250 KB) |
 | Favicon | `src/favicon.svg`, `src/favicon-32.png`, `src/apple-touch-icon.png` |
@@ -109,20 +110,21 @@ window.INVITATION_CONFIG = {
 
 - Section `#photobooth` di `index.html` ber-atribut `hidden`; `config.js` hanya menampilkannya bila flag `true`
   **dan** URL diawali `https://`. Tanpa JavaScript, section tetap tersembunyi.
-- Status saat ini: **aktif**, mengarah ke URL root (sesuai jawaban pemilik). Pastikan acara tujuan di aplikasi
-  Photobooth sudah aktif; bila ada tautan khusus acara, ganti `PHOTOBOOTH_URL`.
+- Status saat ini: **aktif**, mengarah ke URL root; pemilik mengonfirmasi event default Photobooth sudah
+  diarahkan ke acara ini. Bila nanti ada tautan khusus acara, ganti `PHOTOBOOTH_URL`.
 
 ---
 
-## 5. Yang masih harus disiapkan
+## 5. Status dan yang masih bisa disiapkan
 
-- [ ] **Domain produksi**: ganti `https://undangan.example/` di `index.html` (canonical, `og:url`, `og:image`,
-      `twitter:image`). Tanpa ini pratinjau WhatsApp tidak menampilkan gambar.
-- [ ] **Lokasi akad**: data di repo masih alamat Kabupaten Bandung, sementara data acara menyebut Garut.
-      Konfirmasi atau kirim nama tempat, alamat, dan link Google Maps (ubah juga `mapLink` dan `<iframe>`).
-- [ ] **Gambar OG final** (opsional): `src/og-image.jpg` saat ini placeholder bertema.
-- [ ] **Aset tak dirujuk** (menunggu persetujuan hapus): `src/img1.avif`, `src/background.avif`,
-      `src/img2–5.avif` versi asli 12 MP (sudah diganti `src/galeri/`).
+- [x] Domain produksi: `https://undangan.iqbalfauzan.my.id/`.
+- [x] Link Google Maps lokasi akad diperbarui; kartu acara menampilkan kota (Garut).
+- [x] Virtual Photobooth aktif (URL root, event default sudah diarahkan).
+- [x] Aset lama tak terpakai dihapus (tetap ada di riwayat git).
+- [ ] **Nama tempat dan alamat akad** (opsional): belum dicantumkan karena hanya link Maps yang diberikan.
+      Bila ingin ditampilkan, isi `.event-place` / `.event-address`. Peta tersemat dapat ditambahkan kembali
+      dengan kode "Sematkan peta" dari Google Maps (link pendek `maps.app.goo.gl` tidak bisa di-iframe).
+- [ ] **Gambar OG final** (opsional): `src/og-image.jpg` saat ini kartu bertema.
 - [ ] Data orang tua, Instagram, rekening, e-wallet, alamat kirim, musik: dikonfirmasi pemilik masih berlaku.
 
 ---
@@ -148,9 +150,9 @@ Uji di **iPhone Safari**, **Android Chrome**, dan **browser in-app WhatsApp** (k
 - [ ] Countdown berjalan dan menuju 10 Januari 2027 08.00 WIB.
 - [ ] "Salin No. Rekening", "Salin No. GoPay", "Salin Alamat", "Salin Link Maps": toast muncul dan isi clipboard benar (tempel di catatan).
 - [ ] Form ucapan: nama kosong ditolak; kirim berhasil dan ucapan muncul di daftar (uji dengan pesan yang boleh tampil publik).
-- [ ] Peta tersemat tampil dan dapat digeser.
+- [ ] "Buka Google Maps" membuka lokasi akad yang benar (di HP langsung ke aplikasi Maps).
 - [ ] "Buka Virtual Photobooth" membuka tautan yang benar (bila diaktifkan).
 - [ ] "Bagikan Undangan" membuka WhatsApp dengan teks "Iqbal & Aprilivia, Minggu 10 Januari 2027".
-- [ ] Pratinjau tautan di chat WhatsApp: judul "Undangan Pernikahan Iqbal & Aprilivia — 10 Januari 2027" dan gambar kartu (setelah domain diganti; tambahkan `?v=2`).
+- [ ] Pratinjau tautan di chat WhatsApp: judul "Undangan Pernikahan Iqbal & Aprilivia — 10 Januari 2027" dan gambar kartu (tambahkan `?v=2` bila pratinjau lama masih tersimpan).
 - [ ] Kecepatan muat di data seluler (4G): halaman awal tampil cepat; galeri dimuat saat di-scroll.
 - [ ] Mode gelap OS aktif: warna tetap krem/maroon (tidak terbalik).

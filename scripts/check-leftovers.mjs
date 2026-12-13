@@ -29,16 +29,17 @@ const FAIL = [
   [/\.(jago|gopay)\b/, 'kelas warna brand kartu hadiah lama'],
   [/background\.avif/, 'rujukan latar footer lama'],
   [/user-scalable\s*=\s*no/i, 'viewport memblokir zoom'],
+  [/Ponyo|Nagreg|Kabupaten Bandung/i, 'lokasi akad lama (bukan di Garut)'],
+  [/maps\.google\.com\/maps\?q=/, 'peta tersemat lokasi lama'],
+  [/2CAge3JEioZc7xtM6/, 'link Maps lokasi lama'],
+  [/undangan\.example/, 'domain placeholder'],
 ];
 
-// Perlu konfirmasi pemilik -> PERINGATAN saja.
-const WARN = [
-  [/Ponyo|Nagreg|Kabupaten Bandung/i, 'lokasi akad belum dikonfirmasi (alamat bukan di Garut)'],
-  [/undangan\.example/, 'domain placeholder (ganti dengan domain produksi)'],
-];
+// Perlu konfirmasi pemilik -> PERINGATAN saja (saat ini kosong).
+const WARN = [];
 
 // Berkas lama yang tidak boleh ada lagi.
-const FORBIDDEN_FILES = [/(^|\/)\.DS_Store$/, /^src\/(buzz|woody|jessie|rex|slinky)\.png$/];
+const FORBIDDEN_FILES = [/(^|\/)\.DS_Store$/, /^src\/(buzz|woody|jessie|rex|slinky)\.png$/, /^src\/(img[1-5]|background)\.avif$/];
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

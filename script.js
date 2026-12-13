@@ -82,7 +82,7 @@
 
   /* ---------- 4) Salin Link Maps ---------- */
   document.getElementById('copyBtn').addEventListener('click', function(){
-    var mapLink = 'https://maps.app.goo.gl/2CAge3JEioZc7xtM6';
+    var mapLink = 'https://maps.app.goo.gl/PUd3v1PLdNs2TmXU9';
     copyText(mapLink, 'Link Maps disalin ke clipboard.', 'Gagal menyalin link.');
   });
 
