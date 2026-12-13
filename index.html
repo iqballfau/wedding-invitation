@@ -14,6 +14,11 @@
 </head>
 <body class="locked">
 
+<!-- Sprite ornamen (dekoratif). Dipakai via <svg><use href="#..."/></svg>. -->
+<svg class="orn-sprite" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs><g id="orn-branch" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M69 12C52 12 32 12.4 13 11.6"/><path vector-effect="non-scaling-stroke" d="M58 12c-2-4.5-6.5-6.5-11-6 2 4 6 6 11 6z"/><path vector-effect="non-scaling-stroke" d="M48 12c-2 4.5-6.5 6.5-11 6 2-4 6-6 11-6z"/><path vector-effect="non-scaling-stroke" d="M38 12c-2-4-6-5.5-10-5 2 3.5 5.5 5 10 5z"/><path vector-effect="non-scaling-stroke" d="M29 12c-2 4-6 5.5-10 5 2-3.5 5.5-5 10-5z"/><path vector-effect="non-scaling-stroke" d="M13 11.6c-2.6-.2-4.4 1.2-4.2 3.2"/><circle cx="6.5" cy="11.5" r="1" fill="currentColor" stroke="none"/></g></defs><symbol id="orn-divider" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><use href="#orn-branch"/><use href="#orn-branch" transform="matrix(-1 0 0 1 160 0)"/><path vector-effect="non-scaling-stroke" d="M80 7l4.5 5-4.5 5-4.5-5z"/><circle cx="72" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="88" cy="12" r=".9" fill="currentColor" stroke="none"/></symbol><symbol id="orn-sprig" viewBox="0 0 120 160" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M6 156C20 120 34 86 62 54S104 14 116 6"/><path vector-effect="non-scaling-stroke" d="M44 74c-8 4-14 12-15 22"/><path vector-effect="non-scaling-stroke" d="M22 118c-12-4-18-14-17-26 11 4 17 14 17 26z"/><path vector-effect="non-scaling-stroke" d="M30 104c10-8 22-8 31-2-9 8-21 8-31 2z"/><path vector-effect="non-scaling-stroke" d="M42 84c-10-8-12-20-8-30 9 7 12 19 8 30z"/><path vector-effect="non-scaling-stroke" d="M54 66c11-5 23-2 30 6-11 5-23 2-30-6z"/><path vector-effect="non-scaling-stroke" d="M70 48c-6-10-4-22 3-30 6 10 4 22-3 30z"/><path vector-effect="non-scaling-stroke" d="M86 34c11-2 21 4 25 13-11 2-21-4-25-13z"/><path vector-effect="non-scaling-stroke" d="M100 20c-2-9 2-17 9-20 2 9-2 17-9 20z"/><path vector-effect="non-scaling-stroke" d="M29 96c-7-1-12 2-14 8 7 1 12-2 14-8z"/><circle vector-effect="non-scaling-stroke" cx="24" cy="80" r="2"/><circle vector-effect="non-scaling-stroke" cx="96" cy="44" r="1.8"/></symbol></svg>
+<!-- BotanicalBackdrop: latar kertas + daun line-art di dua sudut -->
+<div class="backdrop" aria-hidden="true"><svg class="backdrop__leaf backdrop__leaf--tl" viewBox="0 0 120 160" focusable="false"><use href="#orn-sprig"/></svg><svg class="backdrop__leaf backdrop__leaf--br" viewBox="0 0 120 160" focusable="false"><use href="#orn-sprig"/></svg></div>
+
 <div id="cover">
   <!-- BINGKAI FOTO LANDSCAPE -->
   <div class="cover-frame drawn-fade">
@@ -267,6 +272,8 @@
 
 <!-- Memanggil file JavaScript -->
 <script src="script.js"></script>
+<!-- Animasi masuk (presentasi saja) -->
+<script src="reveal.js"></script>
 
 </body>
 </html>
