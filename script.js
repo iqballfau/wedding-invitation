@@ -64,7 +64,7 @@
   });
 
   /* ---------- 3) Countdown ---------- */
-  var target = new Date('2027-01-24T08:00:00+07:00').getTime();
+  var target = new Date('2027-01-10T08:00:00+07:00').getTime();
   function tick(){
     var now = Date.now();
     var diff = Math.max(0, target - now);
@@ -82,17 +82,13 @@
 
   /* ---------- 4) Salin Link Maps ---------- */
   document.getElementById('copyBtn').addEventListener('click', function(){
-    var mapLink = 'https://maps.app.goo.gl/2CAge3JEioZc7xtM6';
-    if (navigator.clipboard){
-      navigator.clipboard.writeText(mapLink).then(function(){ showToast('Link Maps disalin ke clipboard.'); });
-    } else {
-      showToast('Gagal menyalin link.');
-    }
+    var mapLink = 'https://maps.app.goo.gl/PUd3v1PLdNs2TmXU9';
+    copyText(mapLink, 'Link Maps disalin ke clipboard.', 'Gagal menyalin link.');
   });
 
   /* ---------- 5) Bagikan via WhatsApp ---------- */
   document.getElementById('shareBtn').addEventListener('click', function(){
-    var text = encodeURIComponent('Anda diundang ke pernikahan April & Iqbal, Minggu 24 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
+    var text = encodeURIComponent('Anda diundang ke pernikahan Iqbal & Aprilivia, Minggu 10 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
     window.open('https://wa.me/?text=' + text, '_blank');
   });
 
@@ -203,11 +199,7 @@
   document.querySelectorAll('.gift-copy').forEach(function(btn){
     btn.addEventListener('click', function(){
       var num = btn.getAttribute('data-copy');
-      if (navigator.clipboard){
-        navigator.clipboard.writeText(num).then(function(){ showToast('Berhasil disalin.'); });
-      } else {
-        showToast(num);
-      }
+      copyText(num, 'Berhasil disalin.', num);
     });
   });
 
@@ -215,12 +207,36 @@
   if (copyGiftAddrBtn){
     copyGiftAddrBtn.addEventListener('click', function(){
       var addr = 'Penerima: Iqbal (081220227189), Kp. Ciseureuh 001/014, Kec. Limbangan Timur, Ds. BL. Limbangan, Kab. Garut, Jawa Barat';
-      if (navigator.clipboard){
-        navigator.clipboard.writeText(addr).then(function(){ showToast('Alamat disalin ke clipboard.'); });
-      } else {
-        showToast(addr);
-      }
+      copyText(addr, 'Alamat disalin ke clipboard.', addr);
     });
+  }
+
+  /* ---------- Salin teks: Clipboard API, fallback execCommand untuk iOS/in-app browser ---------- */
+  // Pesan gagal sama seperti perilaku lama (menampilkan teks agar bisa disalin manual).
+  function copyText(text, okMsg, failMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      ta.style.fontSize = '16px'; // cegah zoom otomatis iOS
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(ok ? okMsg : failMsg);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
   }
 
   /* ---------- 8) Toast ---------- */
