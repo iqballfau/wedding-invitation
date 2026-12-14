@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const SELF = 'scripts/check-leftovers.mjs';
 const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.md', '.txt', '.xml', '.webmanifest', '.svg']);
-const SKIP_DIRS = new Set(['.git', 'node_modules']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.wrangler']);
 
 // Pola sisa template lama -> GAGAL bila ditemukan.
 const FAIL = [
@@ -33,6 +33,7 @@ const FAIL = [
   [/maps\.google\.com\/maps\?q=/, 'peta tersemat lokasi lama'],
   [/2CAge3JEioZc7xtM6/, 'link Maps lokasi lama'],
   [/undangan\.example/, 'domain placeholder'],
+  [/undangan\.iqbalfauzan\.my\.id/, 'domain produksi (trial memakai aprilivia.iqbalfauzan.my.id/undangan)'],
 ];
 
 // Perlu konfirmasi pemilik -> PERINGATAN saja (saat ini kosong).
