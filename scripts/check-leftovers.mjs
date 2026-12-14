@@ -15,7 +15,8 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.wrangler']);
 
 // Pola sisa template lama -> GAGAL bila ditemukan.
 const FAIL = [
-  [/April\s*(&|&amp;)\s*Iqbal/i, 'urutan nama lama "April & Iqbal" (seharusnya Iqbal & Aprilivia)'],
+  [/Iqbal(\s+Fauzan)?\s*(<[^>]+>\s*)*(&amp;|&|\bdan\b)\s*(<[^>]+>\s*)*Aprilivia/i, 'urutan nama lama "Iqbal & Aprilivia" (trial: Aprilivia & Iqbal)'],
+  [/\bI\s*(&|&amp;)\s*A\b/, 'inisial lama "I & A" (trial: A & I)'],
   [/The Wedding of/i, 'judul lama "The Wedding of"'],
   [/24\s+Januari/i, 'tanggal lama 24 Januari'],
   [/2027-01-24/, 'tanggal lama 2027-01-24 (countdown)'],

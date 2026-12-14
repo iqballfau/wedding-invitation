@@ -88,7 +88,7 @@
 
   /* ---------- 5) Bagikan via WhatsApp ---------- */
   document.getElementById('shareBtn').addEventListener('click', function(){
-    var text = encodeURIComponent('Anda diundang ke pernikahan Iqbal & Aprilivia, Minggu 10 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
+    var text = encodeURIComponent('Anda diundang ke pernikahan Aprilivia & Iqbal, Minggu 10 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
     window.open('https://wa.me/?text=' + text, '_blank');
   });
 
