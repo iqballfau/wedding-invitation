@@ -36,6 +36,9 @@ const FAIL = [
   [/undangan\.example/, 'domain placeholder'],
   [/Bank Jago|109034849444/i, 'rekening Bank Jago (dihapus di trial)'],
   [/Bagikan Undangan|shareBtn|wa\.me\//i, 'fitur Bagikan Undangan (dihapus di trial)'],
+  [/maroon|--inv-/i, 'token/sebutan warna maroon lama (trial: sage & blush)'],
+  [/#(5C161D|430E14|2A1215|C69C45|E0BE74|8F6A1F|F8F4EE|EFE9E0|FBF8F3|6B5B54)\b|%23(5C161D|2A1215|C69C45)/i, 'hex palet maroon/gold lama'],
+  [/\b92\s+22\s+29\b|\b67\s+14\s+20\b|rgba?\(\s*92\s*,\s*22\s*,\s*29/, 'kanal RGB maroon lama'],
   [/undangan\.iqbalfauzan\.my\.id/, 'domain produksi (trial memakai aprilivia.iqbalfauzan.my.id/undangan)'],
 ];
 
