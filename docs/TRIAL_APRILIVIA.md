@@ -15,23 +15,29 @@ Produksi (`https://undangan.iqbalfauzan.my.id/`, branch `main`) tidak berubah.
 | Photobooth | Deskripsi baru |
 | Wedding Gift | GoPay, BCA, BNI (ikon generik), alamat kirim tetap; Bank Jago dihapus |
 | Bagikan Undangan | Dihapus |
-| Tema | Sage & blush; token `--color-*` di `style.css` |
+| Tema | Classic Intimate Wedding Stationery (ivory, taupe/mocha, sage, blush); token di `style.css` |
 
-## Palet
+## Palet (Classic Intimate Wedding Stationery)
+
+Proporsi visual 45 / 30 / 20 / 5. Nilai hanya didefinisikan di `:root` pada `style.css`;
+komponen memakai alias semantik.
 
 | Token | Nilai | Pemakaian |
 |---|---|---|
-| `--color-bg` | `#F8F8F8` | latar halaman |
-| `--color-surface` | `#C8D8B8` | kartu, kotak ucapan |
-| `--color-primary` | `#6F8F6B` | judul section (teks besar di atas latar putih) |
-| `--color-primary-strong` | `#5A7756` | latar tombol, ikon, kartu gelap |
-| `--color-primary-hover` | `#4A6447` | hover/active tombol |
-| `--color-primary-deep` | `#3F5B3C` | teks kecil bernuansa sage |
-| `--color-accent` | `#F6C8CF` | aksen blush di atas sage (teks besar/ikon/ornamen) |
-| `--color-border` | `#C9A27A` | garis dan ornamen (dekoratif) |
-| `--color-text` | `#2D362C` | teks utama |
-| `--color-text-muted` | `#4E5A4B` | teks sekunder |
-| `--color-on-primary` | `#F8F8F8` | teks di atas sage |
+| `--color-ivory` | `#F6F3ED` | latar halaman, kartu, input |
+| `--color-beige` | `#E7E1D6` | section Profil, Countdown, Akad, Ucapan, Photobooth, Gift |
+| `--color-taupe` | `#BFAF9D` | border 1px, divider, label tracked caps (dekoratif), tombol disabled |
+| `--color-mocha` | `#8B735B` | nama mempelai, judul section di latar ivory, "&" (teks besar saja) |
+| `--color-brown` | `#6B4F3B` | semua teks isi, angka, quote, bayangan hangat |
+| `--color-sage` | `#A8B59A` | ornamen daun, sudut kartu, focus ring |
+| `--color-eucalyptus` | `#6E856F` | ikon, garis tombol sekunder, outline fokus, tombol musik |
+| `--color-olive` | `#556B4D` | tombol primer (teks putih), tanggal/link/teks tombol sekunder |
+| `--color-dusty` | `#D8A8A4` | berry/titik, divider hero & penutup, tint quote box |
+| `--color-blush` | `#F2C7C4` | `::selection`, hover tombol sekunder |
+
+Alias semantik: `--bg-page`, `--bg-section-alt`, `--bg-card`, `--text-primary`, `--text-secondary`,
+`--text-muted`, `--text-sage`, `--border-soft`, `--accent-primary`, `--accent-secondary`,
+`--accent-romantic`, `--btn-primary`, `--btn-secondary`, `--btn-disabled`, `--focus-ring`, `--focus-outline`.
 
 `node scripts/check-contrast.mjs` membaca token langsung dari `style.css` dan memeriksa pasangan WCAG AA.
 

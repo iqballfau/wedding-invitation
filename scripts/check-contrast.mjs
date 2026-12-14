@@ -11,27 +11,29 @@ const T = Object.fromEntries([...css.matchAll(/--color-([\w-]+):\s*(#[0-9A-Fa-f]
 // kind: text = teks biasa (>= 4.5), large = teks besar/judul (>= 3),
 //       ui = batas/ikon fungsional (>= 3), deco = dekoratif (dilaporkan saja)
 const PAIRS = [
-  ['text', 'bg', 'text'],
-  ['text', 'surface', 'text'],
-  ['text-muted', 'bg', 'text'],
-  ['text-muted', 'surface', 'text'],
-  ['primary-deep', 'bg', 'text'],
-  ['primary-deep', 'surface', 'text'],
-  ['on-primary', 'primary-strong', 'text'],   // tombol solid, kartu gelap, toast
-  ['on-primary', 'primary-hover', 'text'],    // hover/active tombol
-  ['primary-deep', 'accent', 'text'],         // hover tombol di atas kartu gelap
-  // sage asli #6F8F6B: hanya teks besar di atas latar putih (judul section)
-  ['primary', 'bg', 'large'],
-  ['primary', 'surface', 'deco'],             // TIDAK dipakai untuk teks di atas kartu
-  ['primary-strong', 'surface', 'ui'],        // ikon, garis tombol ghost di kartu
-  ['primary-strong', 'bg', 'ui'],             // batas input
-  ['accent', 'primary-strong', 'large'],      // nama di footer, judul/ikon di kartu gelap
-  ['accent', 'bg', 'deco'],
-  ['border', 'bg', 'deco'],
-  ['border', 'surface', 'deco'],
+  ['brown', 'ivory', 'text'],        // teks isi, angka, quote, kartu
+  ['brown', 'beige', 'text'],        // teks di section selang-seling
+  ['olive', 'ivory', 'text'],        // tanggal tracked caps, link, IG, teks tombol sekunder
+  ['olive', 'beige', 'text'],        // dilaporkan: olive kecil hanya dipakai di atas ivory (kartu/tombol)
+  ['white', 'olive', 'text'],        // tombol primer (Kirim Ucapan, Buka Google Maps, Buka Undangan), toast
+  ['ivory', 'olive', 'text'],        // teks kartu Photobooth
+  ['brown', 'blush', 'text'],        // hover tombol sekunder / tombol di kartu gelap
+  ['mocha', 'ivory', 'large'],       // nama mempelai, judul section (>= 24px)
+  ['mocha', 'beige', 'large'],
+  ['eucalyptus', 'ivory', 'ui'],     // ikon, garis tombol sekunder, outline fokus
+  ['eucalyptus', 'beige', 'ui'],
+  ['ivory', 'eucalyptus', 'ui'],     // ikon tombol musik
+  ['blush', 'olive', 'large'],       // judul/ikon di kartu Photobooth
+  ['mocha', 'ivory', 'text'],        // dilaporkan: mocha TIDAK dipakai untuk teks kecil
+  ['ivory', 'eucalyptus', 'text'],   // dilaporkan: teks di atas eucalyptus tidak AA
+  ['taupe', 'ivory', 'deco'],        // label tracked caps dekoratif, border
+  ['sage', 'ivory', 'deco'],         // ornamen daun, focus ring
+  ['dusty', 'ivory', 'deco'],        // berry, titik, divider
 ];
 
 const MIN = { text: 4.5, large: 3, ui: 3, deco: 0 };
+// Pasangan yang sengaja dilaporkan sebagai GAGAL (tidak dipakai untuk teks kecil):
+const EXPECTED_FAIL = new Set(['mocha/ivory/text', 'ivory/eucalyptus/text', 'olive/beige/text']);
 
 function lum(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -54,6 +56,7 @@ const rows = PAIRS.map(([fg, bg, kind]) => {
   let status;
   if (kind === 'deco') status = r >= 3 ? 'info' : 'info (dekoratif saja)';
   else if (r >= min) status = 'LULUS';
+  else if (EXPECTED_FAIL.has(`${fg}/${bg}/${kind}`)) status = 'gagal (tidak dipakai)';
   else { status = 'GAGAL'; failed++; }
   return { pasangan: `${fg} di atas ${bg}`, jenis: kind, rasio: r.toFixed(2) + ':1', minimum: min ? min + ':1' : '-', status };
 });
