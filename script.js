@@ -82,7 +82,7 @@
 
   /* ---------- 4) Salin Link Maps ---------- */
   document.getElementById('copyBtn').addEventListener('click', function(){
-    var mapLink = 'https://maps.app.goo.gl/PUd3v1PLdNs2TmXU9';
+    var mapLink = 'https://www.google.com/maps/search/?api=1&query=SDN+1+Cijolang%2C+Balubur+Limbangan%2C+Garut+Regency%2C+West+Java+44186';
     copyText(mapLink, 'Link Maps disalin ke clipboard.', 'Gagal menyalin link.');
   });
 
