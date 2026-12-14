@@ -82,14 +82,8 @@
 
   /* ---------- 4) Salin Link Maps ---------- */
   document.getElementById('copyBtn').addEventListener('click', function(){
-    var mapLink = 'https://maps.app.goo.gl/PUd3v1PLdNs2TmXU9';
+    var mapLink = 'https://www.google.com/maps/search/?api=1&query=SDN+1+Cijolang%2C+Balubur+Limbangan%2C+Garut+Regency%2C+West+Java+44186';
     copyText(mapLink, 'Link Maps disalin ke clipboard.', 'Gagal menyalin link.');
-  });
-
-  /* ---------- 5) Bagikan via WhatsApp ---------- */
-  document.getElementById('shareBtn').addEventListener('click', function(){
-    var text = encodeURIComponent('Anda diundang ke pernikahan Iqbal & Aprilivia, Minggu 10 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
-    window.open('https://wa.me/?text=' + text, '_blank');
   });
 
   /* ---------- 6) RSVP + Ucapan Sederhana ---------- */
@@ -198,7 +192,7 @@
   /* ---------- 7) Wedding Gift: salin nomor rekening/GoPay ---------- */
   document.querySelectorAll('.gift-copy').forEach(function(btn){
     btn.addEventListener('click', function(){
-      var num = btn.getAttribute('data-copy');
+      var num = (btn.getAttribute('data-copy') || '').replace(/\D/g, ''); // hanya angka, tanpa spasi
       copyText(num, 'Berhasil disalin.', num);
     });
   });

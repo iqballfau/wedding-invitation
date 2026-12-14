@@ -11,11 +11,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const SELF = 'scripts/check-leftovers.mjs';
 const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.md', '.txt', '.xml', '.webmanifest', '.svg']);
-const SKIP_DIRS = new Set(['.git', 'node_modules']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.wrangler']);
 
 // Pola sisa template lama -> GAGAL bila ditemukan.
 const FAIL = [
-  [/April\s*(&|&amp;)\s*Iqbal/i, 'urutan nama lama "April & Iqbal" (seharusnya Iqbal & Aprilivia)'],
+  [/Iqbal(\s+Fauzan)?\s*(<[^>]+>\s*)*(&amp;|&|\bdan\b)\s*(<[^>]+>\s*)*Aprilivia/i, 'urutan nama lama "Iqbal & Aprilivia" (trial: Aprilivia & Iqbal)'],
+  [/\bI\s*(&|&amp;)\s*A\b/, 'inisial lama "I & A" (trial: A & I)'],
   [/The Wedding of/i, 'judul lama "The Wedding of"'],
   [/24\s+Januari/i, 'tanggal lama 24 Januari'],
   [/2027-01-24/, 'tanggal lama 2027-01-24 (countdown)'],
@@ -33,6 +34,14 @@ const FAIL = [
   [/maps\.google\.com\/maps\?q=/, 'peta tersemat lokasi lama'],
   [/2CAge3JEioZc7xtM6/, 'link Maps lokasi lama'],
   [/undangan\.example/, 'domain placeholder'],
+  [/Bank Jago|109034849444/i, 'rekening Bank Jago (dihapus di trial)'],
+  [/Bagikan Undangan|shareBtn|wa\.me\//i, 'fitur Bagikan Undangan (dihapus di trial)'],
+  [/maroon|--inv-/i, 'token/sebutan warna maroon lama (trial: sage & blush)'],
+  [/#(5C161D|430E14|2A1215|C69C45|E0BE74|8F6A1F|F8F4EE|EFE9E0|FBF8F3|6B5B54)\b|%23(5C161D|2A1215|C69C45)/i, 'hex palet maroon/gold lama'],
+  [/\b92\s+22\s+29\b|\b67\s+14\s+20\b|rgba?\(\s*92\s*,\s*22\s*,\s*29/, 'kanal RGB maroon lama'],
+  [/#(F8F8F8|C8D8B8|6F8F6B|5A7756|4A6447|3F5B3C|F6C8CF|C9A27A|2D362C|4E5A4B)\b|%23(2D362C|C9A27A|000)\b/i, 'hex palet sage trial sebelumnya / hitam murni'],
+  [/--color-(bg|surface|primary|primary-strong|primary-hover|primary-deep|accent|border|text|text-muted|on-primary)\b|--rgb-(bg|surface|primary|accent|border|text)\b/, 'token warna lama (sebelum palet stationery)'],
+  [/undangan\.iqbalfauzan\.my\.id/, 'domain produksi (trial memakai aprilivia.iqbalfauzan.my.id/undangan)'],
 ];
 
 // Perlu konfirmasi pemilik -> PERINGATAN saja (saat ini kosong).

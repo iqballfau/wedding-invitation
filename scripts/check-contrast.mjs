@@ -2,48 +2,38 @@
 // Cek rasio kontras WCAG 2.x untuk pasangan token tema (tanpa dependency).
 // Jalankan: node scripts/check-contrast.mjs
 // Keluar dengan kode 1 bila ada pasangan "text" atau "ui" yang gagal ambangnya.
-// Nilai token di sini harus sama dengan --inv-* di style.css.
+// Nilai token dibaca langsung dari --color-* di style.css agar selalu sinkron.
 
-const T = {
-  cream: '#F8F4EE',
-  linen: '#EFE9E0',
-  alabaster: '#FBF8F3',
-  ink: '#2A1215',
-  taupe: '#6B5B54',
-  gold: '#C69C45',
-  'gold-soft': '#E0BE74',
-  'gold-deep': '#8F6A1F',
-  maroon: '#5C161D',
-  'maroon-deep': '#430E14',
-};
+import { readFileSync } from 'node:fs';
+const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+const T = Object.fromEntries([...css.matchAll(/--color-([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
 
 // kind: text = teks biasa (>= 4.5), large = teks besar/judul (>= 3),
 //       ui = batas/ikon fungsional (>= 3), deco = dekoratif (dilaporkan saja)
 const PAIRS = [
-  ['ink', 'cream', 'text'],
-  ['ink', 'linen', 'text'],
-  ['ink', 'alabaster', 'text'],
-  ['taupe', 'cream', 'text'],
-  ['taupe', 'linen', 'text'],
-  ['taupe', 'alabaster', 'text'],
-  ['maroon', 'cream', 'text'],
-  ['maroon', 'linen', 'text'],
-  ['cream', 'maroon', 'text'],
-  ['cream', 'maroon-deep', 'text'],
-  ['gold-soft', 'maroon', 'text'],
-  ['gold-soft', 'maroon-deep', 'text'],
-  ['gold-deep', 'cream', 'text'],
-  // gold-deep di atas linen = 4.10:1 -> TIDAK boleh untuk teks kecil.
-  // Aturan tema: teks kecil gold-deep hanya di atas cream/alabaster;
-  // di atas linen hanya untuk teks besar (>= 24px, atau >= 18.67px tebal) dan batas/ikon.
-  ['gold-deep', 'linen', 'large'],
-  ['gold-deep', 'alabaster', 'ui'],
-  ['maroon-deep', 'gold-soft', 'text'],
-  ['gold', 'cream', 'deco'],
-  ['gold', 'linen', 'deco'],
+  ['brown', 'ivory', 'text'],        // teks isi, angka, quote, kartu
+  ['brown', 'beige', 'text'],        // teks di section selang-seling
+  ['olive', 'ivory', 'text'],        // tanggal tracked caps, link, IG, teks tombol sekunder
+  ['olive', 'beige', 'text'],        // dilaporkan: olive kecil hanya dipakai di atas ivory (kartu/tombol)
+  ['white', 'olive', 'text'],        // tombol primer (Kirim Ucapan, Buka Google Maps, Buka Undangan), toast
+  ['ivory', 'olive', 'text'],        // teks kartu Photobooth
+  ['brown', 'blush', 'text'],        // hover tombol sekunder / tombol di kartu gelap
+  ['mocha', 'ivory', 'large'],       // nama mempelai, judul section (>= 24px)
+  ['mocha', 'beige', 'large'],
+  ['eucalyptus', 'ivory', 'ui'],     // ikon, garis tombol sekunder, outline fokus
+  ['eucalyptus', 'beige', 'ui'],
+  ['ivory', 'eucalyptus', 'ui'],     // ikon tombol musik
+  ['blush', 'olive', 'large'],       // judul/ikon di kartu Photobooth
+  ['mocha', 'ivory', 'text'],        // dilaporkan: mocha TIDAK dipakai untuk teks kecil
+  ['ivory', 'eucalyptus', 'text'],   // dilaporkan: teks di atas eucalyptus tidak AA
+  ['taupe', 'ivory', 'deco'],        // label tracked caps dekoratif, border
+  ['sage', 'ivory', 'deco'],         // ornamen daun, focus ring
+  ['dusty', 'ivory', 'deco'],        // berry, titik, divider
 ];
 
 const MIN = { text: 4.5, large: 3, ui: 3, deco: 0 };
+// Pasangan yang sengaja dilaporkan sebagai GAGAL (tidak dipakai untuk teks kecil):
+const EXPECTED_FAIL = new Set(['mocha/ivory/text', 'ivory/eucalyptus/text', 'olive/beige/text']);
 
 function lum(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -66,6 +56,7 @@ const rows = PAIRS.map(([fg, bg, kind]) => {
   let status;
   if (kind === 'deco') status = r >= 3 ? 'info' : 'info (dekoratif saja)';
   else if (r >= min) status = 'LULUS';
+  else if (EXPECTED_FAIL.has(`${fg}/${bg}/${kind}`)) status = 'gagal (tidak dipakai)';
   else { status = 'GAGAL'; failed++; }
   return { pasangan: `${fg} di atas ${bg}`, jenis: kind, rasio: r.toFixed(2) + ':1', minimum: min ? min + ':1' : '-', status };
 });

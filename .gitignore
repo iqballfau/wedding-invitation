@@ -6,3 +6,6 @@ Thumbs.db
 # Lokal
 node_modules/
 .env*
+# Build trial
+dist/
+.wrangler/

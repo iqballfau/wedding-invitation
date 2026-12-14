@@ -1,0 +1,17 @@
+// Konfigurasi Cloudflare Workers KHUSUS TRIAL (branch trial/aprilivia).
+// Tidak dipakai oleh produksi (Worker "wedding-invitation" di branch main).
+{
+  "name": "aprilivia-undangan",
+  "compatibility_date": "2025-09-01",
+  // Menyalin file publik ke dist/undangan/ sebelum deploy.
+  "build": { "command": "node scripts/build-trial.mjs" },
+  "assets": {
+    "directory": "./dist",
+    // /undangan/index.html disajikan di /undangan (tanpa garis miring akhir);
+    // /undangan/ dialihkan ke /undangan. Path aset relatif memakai <base href="/undangan/">.
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "none"
+  },
+  // Domain trial. Membutuhkan zona iqbalfauzan.my.id di akun Cloudflare yang sama.
+  "routes": [{ "pattern": "aprilivia.iqbalfauzan.my.id", "custom_domain": true }]
+}

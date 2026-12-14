@@ -1,10 +1,10 @@
-/* Konfigurasi tampilan undangan (bukan backend, tanpa kredensial).
+﻿/* Konfigurasi tampilan undangan (bukan backend, tanpa kredensial).
    Virtual Photobooth:
    - SHOW_PHOTOBOOTH_LINK: true untuk menampilkan section "Kirim Doa & Foto", false untuk menyembunyikan.
    - PHOTOBOOTH_URL: alamat https lengkap tujuan tombol. Bila kosong/tidak valid, section tetap tersembunyi. */
 window.INVITATION_CONFIG = {
   SHOW_PHOTOBOOTH_LINK: true,
-  PHOTOBOOTH_URL: 'https://photobooth.iqbalfauzan.my.id/'
+  PHOTOBOOTH_URL: 'https://aprilivia.iqbalfauzan.my.id/photobooth'
 };
 
 /* --- penerapan (tidak perlu diubah) --- */
