@@ -496,7 +496,7 @@ footer{ padding:var(--sp-6) var(--sp-5) calc(var(--sp-16) + 24px + var(--safe-bo
 .footer-card .orn-divider{ margin:0 auto var(--sp-4); }
 .footer-names{ --names-size:46px; color:rgb(var(--inv-gold-soft)); }
 .footer-names .amp{ color:rgb(var(--inv-gold-soft)); }
-.thanks{ margin:var(--sp-4) auto var(--sp-6); max-width:28ch; font-size:var(--fs-15); line-height:1.8; color:rgb(var(--inv-cream)); }
+.thanks{ margin:var(--sp-4) auto 0; max-width:28ch; font-size:var(--fs-15); line-height:1.8; color:rgb(var(--inv-cream)); }
 
 /* =========================================================
    ORNAMEN & KOMPONEN DASAR (Fase 2)

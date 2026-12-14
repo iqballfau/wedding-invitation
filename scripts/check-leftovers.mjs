@@ -35,6 +35,7 @@ const FAIL = [
   [/2CAge3JEioZc7xtM6/, 'link Maps lokasi lama'],
   [/undangan\.example/, 'domain placeholder'],
   [/Bank Jago|109034849444/i, 'rekening Bank Jago (dihapus di trial)'],
+  [/Bagikan Undangan|shareBtn|wa\.me\//i, 'fitur Bagikan Undangan (dihapus di trial)'],
   [/undangan\.iqbalfauzan\.my\.id/, 'domain produksi (trial memakai aprilivia.iqbalfauzan.my.id/undangan)'],
 ];
 

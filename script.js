@@ -86,12 +86,6 @@
     copyText(mapLink, 'Link Maps disalin ke clipboard.', 'Gagal menyalin link.');
   });
 
-  /* ---------- 5) Bagikan via WhatsApp ---------- */
-  document.getElementById('shareBtn').addEventListener('click', function(){
-    var text = encodeURIComponent('Anda diundang ke pernikahan Aprilivia & Iqbal, Minggu 10 Januari 2027. Lihat undangan lengkap di sini: ' + window.location.href);
-    window.open('https://wa.me/?text=' + text, '_blank');
-  });
-
   /* ---------- 6) RSVP + Ucapan Sederhana ---------- */
   var listEl = document.getElementById('msgList');
   var emptyNote = document.getElementById('emptyNote');
