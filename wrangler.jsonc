@@ -1,5 +1,5 @@
 // Konfigurasi Cloudflare Workers KHUSUS TRIAL (branch trial/aprilivia).
-// Tidak dipakai oleh produksi (undangan.iqbalfauzan.my.id / Worker "wedding-invitation").
+// Tidak dipakai oleh produksi (Worker "wedding-invitation" di branch main).
 {
   "name": "aprilivia-undangan",
   "compatibility_date": "2025-09-01",
