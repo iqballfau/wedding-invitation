@@ -198,7 +198,7 @@
   /* ---------- 7) Wedding Gift: salin nomor rekening/GoPay ---------- */
   document.querySelectorAll('.gift-copy').forEach(function(btn){
     btn.addEventListener('click', function(){
-      var num = btn.getAttribute('data-copy');
+      var num = (btn.getAttribute('data-copy') || '').replace(/\D/g, ''); // hanya angka, tanpa spasi
       copyText(num, 'Berhasil disalin.', num);
     });
   });

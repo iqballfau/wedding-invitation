@@ -470,6 +470,8 @@ form#rsvpForm .btn{ width:100%; margin-top:var(--sp-1); }
    WEDDING GIFT
    ========================================================= */
 .gift-card, .gift-address{ margin-top:var(--sp-4); text-align:center; }
+/* Ikon generik (placeholder logo bank/e-wallet; logo resmi belum tersedia) */
+.gift-card .g-ico{ display:block; width:28px; height:28px; margin:0 auto var(--sp-2); color:rgb(var(--inv-gold-deep)); }
 .gift-card .g-bank, .gift-address .g-label{
   margin:0;
   font-family:var(--font-serif); font-weight:700; font-size:var(--fs-14);
