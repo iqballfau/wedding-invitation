@@ -1,5 +1,9 @@
 # Tema "Classic Intimate Wedding Stationery" (gold)
 
+> **Catatan branch `trial/aprilivia`:** dokumen ini menjelaskan versi produksi (`main`).
+> Perbedaan versi trial (sub-path `/undangan`, urutan nama, palet sage & blush, hadiah, dll.)
+> dicatat di [`TRIAL_APRILIVIA.md`](./TRIAL_APRILIVIA.md).
+
 Panduan tema undangan Iqbal & Aprilivia: kartu undangan cetak klasik di atas kertas linen,
 aksen emas tipis, selaras dengan aplikasi Virtual Photobooth.
 
