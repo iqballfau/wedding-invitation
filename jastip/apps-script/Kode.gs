@@ -14,7 +14,7 @@ var SHEET_ID = 'ISI_ID_SPREADSHEET';
 function doGet() {
   var hasil;
   try {
-    hasil = bacaKatalog_(SpreadsheetApp.openById(SHEET_ID), new Date());
+    hasil = bacaKatalog_(ambil_, new Date());
   } catch (e) {
     console.error(e);
     hasil = { ok: false, pesan: 'Katalog belum bisa dibaca.' };
@@ -22,17 +22,27 @@ function doGet() {
   return ContentService.createTextOutput(JSON.stringify(hasil)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function bacaKatalog_(ss, sekarang) {
+/** Membaca beberapa rentang sekaligus lewat Sheets API (cukup izin hanya baca). */
+function ambil_(rentang) {
+  return Sheets.Spreadsheets.Values.batchGet(SHEET_ID, {
+    ranges: rentang, valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'SERIAL_NUMBER'
+  }).valueRanges.map(function (r) { return r.values || []; });
+}
+
+function bacaKatalog_(ambil, sekarang) {
   var TZ = 'Asia/Jakarta';
-  var tgl = function (d) { return d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : ''; };
+  // Tanggal dari Sheets API berupa nomor urut hari sejak 30 Desember 1899.
+  var tgl = function (n) { return typeof n === 'number' && n > 0 ? new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 864e5).toISOString().slice(0, 10) : ''; };
   var teks = function (v) { return v === null || v === undefined ? '' : String(v).trim(); };
-  var nama = function (n) { var r = ss.getRangeByName(n); return r ? r.getValue() : ''; };
+  var kolomHuruf = function (i) { var s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; };
+
+  var data = ambil(['Deadline_PO', 'Kuota_Unit', 'Siap_Buka_PO!A4', 'Jastip_Order!4:4', 'Katalog_Penawaran!A8:Z100',
+    'Jastip_Katalog!A4:BZ200', 'Jastip_Toko!A4:Z60', 'Jastip_SOP!A1:C200']);
+  var satu = function (i) { return data[i][0] ? data[i][0][0] : ''; };
 
   // Membaca tabel dan mencari kolom lewat judulnya, bukan lewat posisinya.
-  var tabel = function (sheet, barisJudul, wajib) {
-    var s = ss.getSheetByName(sheet);
-    if (!s) throw new Error('Sheet tidak ditemukan: ' + sheet);
-    var nilai = s.getRange(barisJudul, 1, Math.max(1, s.getLastRow() - barisJudul + 1), s.getLastColumn()).getValues();
+  var tabel = function (sheet, nilai, wajib) {
+    if (!nilai.length) throw new Error('Sheet kosong: ' + sheet);
     var kolom = {};
     nilai[0].forEach(function (h, i) { h = teks(h); if (h && !(h in kolom)) kolom[h] = i; });
     wajib.forEach(function (h) { if (!(h in kolom)) throw new Error('Kolom "' + h + '" tidak ada di ' + sheet); });
@@ -42,30 +52,29 @@ function bacaKatalog_(ss, sekarang) {
   };
 
   // --- Status PO dan jadwal
-  var deadline = tgl(nama('Deadline_PO'));
-  var hariIni = tgl(sekarang);
-  var gerbang = teks(ss.getSheetByName('Siap_Buka_PO').getRange('A4').getValue());
+  var deadline = tgl(satu(0));
+  var hariIni = Utilities.formatDate(sekarang, TZ, 'yyyy-MM-dd');
+  var gerbang = teks(satu(2));
   var status = deadline && hariIni > deadline ? 'tutup' : (gerbang.indexOf('BOLEH') === 0 ? 'buka' : 'minat');
 
   // --- Kuota: hanya nomor produk (Idx) dan jumlah yang sudah dipesan
-  var sOrder = ss.getSheetByName('Jastip_Order');
-  var judulOrder = sOrder.getRange(4, 1, 1, sOrder.getLastColumn()).getValues()[0].map(teks);
+  var judulOrder = (data[3][0] || []).map(teks);
   var iIdx = judulOrder.indexOf('Idx'), iQty = judulOrder.indexOf('Qty Dipesan');
   if (iIdx < 0 || iQty < 0) throw new Error('Kolom kuota tidak ada di Jastip_Order');
-  var idx = sOrder.getRange(5, iIdx + 1, 100, 1).getValues();
-  var qty = sOrder.getRange(5, iQty + 1, 100, 1).getValues();
+  var k1 = kolomHuruf(iIdx), k2 = kolomHuruf(iQty);
+  var angka = ambil(['Jastip_Order!' + k1 + '5:' + k1 + '104', 'Jastip_Order!' + k2 + '5:' + k2 + '104']);
   var dipesan = {}, totalDipesan = 0;
-  idx.forEach(function (b, i) {
-    var q = Number(qty[i][0]) || 0;
+  angka[0].forEach(function (b, i) {
+    var q = angka[1][i] ? Number(angka[1][i][0]) || 0 : 0;
     dipesan[b[0]] = (dipesan[b[0]] || 0) + q;
     totalDipesan += q;
   });
-  var kuota = Number(nama('Kuota_Unit')) || 0;
+  var kuota = Number(satu(1)) || 0;
   var sisaKuota = Math.max(0, kuota - totalDipesan);
 
   // --- Produk yang sedang ditawarkan (hasil saringan sheet Katalog_Penawaran)
   var tawaran = {}, daftarTawaran = [];
-  tabel('Katalog_Penawaran', 8, ['No', 'ID', 'Produk', 'Varian', 'Harga jadi']).forEach(function (b) {
+  tabel('Katalog_Penawaran', data[4], ['No', 'ID', 'Produk', 'Varian', 'Harga jadi']).forEach(function (b) {
     var id = teks(b('ID'));
     if (!/^RK-\d+$/.test(id)) return;
     tawaran[id] = { urut: Number(b('No')) || 999, nama: teks(b('Produk')), varian: teks(b('Varian')) };
@@ -73,7 +82,7 @@ function bacaKatalog_(ss, sekarang) {
   });
 
   var produk = [];
-  tabel('Jastip_Katalog', 4, ['Product ID', 'Product Name', 'Category', 'Brand', 'Toko', 'Product URL', 'Stok / Kuota', 'Catatan', 'Product Status', 'Selling Price']).forEach(function (b, i) {
+  tabel('Jastip_Katalog', data[5], ['Product ID', 'Product Name', 'Category', 'Brand', 'Toko', 'Product URL', 'Stok / Kuota', 'Catatan', 'Product Status', 'Selling Price']).forEach(function (b, i) {
     var id = teks(b('Product ID')), judul = teks(b('Product Name')), harga = Number(b('Selling Price'));
     if (!id || !judul || !(harga > 0)) return;
     var rk = (teks(b('Catatan')).match(/RK-\d+/) || [''])[0];
@@ -111,13 +120,12 @@ function bacaKatalog_(ss, sekarang) {
   // --- Tanggal belanja: hanya toko dari produk yang tampil
   var dipakai = {};
   produk.forEach(function (p) { dipakai[p.toko] = true; });
-  var hari = tabel('Jastip_Toko', 4, ['Toko', 'Tanggal Belanja'])
+  var hari = tabel('Jastip_Toko', data[6], ['Toko', 'Tanggal Belanja'])
     .filter(function (b) { return dipakai[teks(b('Toko'))]; })
     .map(function (b) { return tgl(b('Tanggal Belanja')); }).filter(String).sort();
 
   // --- Ketentuan dan jadwal kirim dari Jastip_SOP
-  var sop = ss.getSheetByName('Jastip_SOP');
-  var baris = sop.getRange(1, 1, sop.getLastRow(), 3).getValues();
+  var baris = data[7];
   var ketentuan = [], kirim = '', dalam = false;
   baris.forEach(function (b) {
     var a = teks(b[0]), j = teks(b[1]), isi = teks(b[2]);
