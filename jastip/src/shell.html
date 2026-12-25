@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>%%JUDUL%%</title>
+<meta name="description" content="%%DESKRIPSI%%">
+<meta name="robots" content="%%ROBOTS%%">
+<meta name="theme-color" content="#FBF8F2">
+<meta name="color-scheme" content="only light">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="%%URL%%">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="Jastip Seoul Aprilivia">
+<meta property="og:title" content="%%JUDUL%%">
+<meta property="og:description" content="%%DESKRIPSI%%">
+<meta property="og:url" content="%%URL%%">
+<meta property="og:image" content="%%GAMBAR%%">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/jastip/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/jastip/assets/gowun-batang-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/jastip/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/jastip/assets/style.css">
+</head>
+<body>
+<a class="lompat" href="#isi">Langsung ke isi</a>
+<p class="bar" id="bar" hidden></p>
+<header class="kepala">
+  <a class="merek" href="/jastip" data-r><b>Aprilivia</b><span>Jastip Seoul</span></a>
+  <nav aria-label="Utama"><a href="/jastip/katalog" data-r>Katalog</a><a href="/jastip#cara" data-r>Cara pesan</a><a href="/jastip#tanya" data-r>FAQ</a></nav>
+  <a class="tas" href="/jastip/keranjang" data-r aria-label="Keranjang">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Zm4 0V7a3 3 0 0 1 6 0v1"/></svg><i id="jumlah" hidden></i>
+  </a>
+</header>
+<main id="isi" tabindex="-1"><noscript><p class="kosong">Aktifkan JavaScript di browser untuk melihat katalog.</p></noscript></main>
+<footer class="kaki" id="kaki"></footer>
+<div class="pesan" id="pesan" role="status" aria-live="polite"></div>
+<script type="application/json" id="awal">%%DATA%%</script>
+<script type="module" src="/jastip/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+// Worker KHUSUS /jastip. Terpisah dari Worker "aprilivia-undangan" dan dari proxy /photobooth.
+{
+  "name": "aprilivia-jastip",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": false,
+  "assets": { "directory": "./public", "html_handling": "none", "not_found_handling": "none" },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "routes": [
+    { "pattern": "aprilivia.iqbalfauzan.my.id/jastip", "zone_name": "iqbalfauzan.my.id" },
+    { "pattern": "aprilivia.iqbalfauzan.my.id/jastip/*", "zone_name": "iqbalfauzan.my.id" }
+  ],
+  "vars": {
+    // Alamat Web App dari Apps Script (berakhiran /exec).
+    "SHEET_API_URL": "",
+    // Nomor WhatsApp admin, format 628xxxxxxxxxx.
+    "WA_NUMBER": ""
+  }
+}
