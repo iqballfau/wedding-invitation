@@ -28,8 +28,10 @@ tetapi checkout ditahan sampai harga dan stok bisa dicek lagi.
 ## Pasang
 
 1. script.google.com → New project → isi `apps-script/Kode.gs` (ganti `SHEET_ID`) dan `appsscript.json` → Deploy → Web app (Execute as: Me, Access: Anyone).
-2. Isi `SHEET_API_URL` (alamat `/exec`) dan `WA_NUMBER` (`628…`) di `wrangler.jsonc`.
-3. Dari folder ini: `npx wrangler login`, lalu `npx wrangler deploy`.
+2. Cloudflare → Workers & Pages → Import repository ini, nama `aprilivia-jastip`, root directory `jastip`, deploy command `npx wrangler deploy`.
+3. Di Settings → Variables and secrets, isi `SHEET_API_URL` (alamat `/exec`) dan `WA_NUMBER` (`628…`).
+
+Catatan: project Cloudflare `wedding-invitation` menayangkan setiap branch yang di-push. Mulai branch baru dari isi undangan yang sedang tayang.
 
 Batalkan: `npx wrangler delete` di folder ini. `/undangan` dan `/photobooth` tidak terpengaruh.
 

@@ -10,10 +10,7 @@
     { "pattern": "aprilivia.iqbalfauzan.my.id/jastip", "zone_name": "iqbalfauzan.my.id" },
     { "pattern": "aprilivia.iqbalfauzan.my.id/jastip/*", "zone_name": "iqbalfauzan.my.id" }
   ],
-  "vars": {
-    // Alamat Web App dari Apps Script (berakhiran /exec).
-    "SHEET_API_URL": "",
-    // Nomor WhatsApp admin, format 628xxxxxxxxxx.
-    "WA_NUMBER": ""
-  }
+  // SHEET_API_URL (alamat /exec Apps Script) dan WA_NUMBER (628xxxxxxxxxx) diisi di dasbor Cloudflare:
+  // aprilivia-jastip > Settings > Variables and secrets. keep_vars menjaga isinya saat deploy ulang.
+  "keep_vars": true
 }
