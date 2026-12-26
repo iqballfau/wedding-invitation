@@ -38,3 +38,7 @@ Batalkan: `npx wrangler delete` di folder ini. `/undangan` dan `/photobooth` tid
 ## Uji
 
 `node --test test/`
+
+## Titipan custom
+
+Form di beranda dan `/jastip/custom`. Isinya hanya tersimpan di browser pelanggan sampai dikirim lewat WhatsApp. Kata kunci barang terlarang ada di `LARANGAN` (`public/jastip/assets/data.js`). Baris `Titipan custom` di Jastip_Katalog dipakai admin untuk mencatat pesanan dan sengaja tidak ditampilkan oleh Worker.

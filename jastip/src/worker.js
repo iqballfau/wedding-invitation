@@ -3,7 +3,7 @@ import shell from './shell.html';
 const SEGAR = 60; // detik: di bawah ini langsung pakai cache
 const LAYAK = 600; // detik: masih ditampilkan sambil diperbarui di belakang
 const SIMPAN = 7 * 86400; // cadangan bila Google Sheets tidak bisa dibuka
-const RUTE = /^\/jastip(?:\/(?:katalog|keranjang|checkout|produk\/([a-z0-9-]+)))?$/;
+const RUTE = /^\/jastip(?:\/(?:custom|katalog|keranjang|checkout|produk\/([a-z0-9-]+)))?$/;
 
 const kunci = (url) => new Request(new URL('/jastip/__katalog', url).toString());
 
@@ -12,7 +12,7 @@ export function rapikan(d) {
   if (!d || d.ok !== true || !Array.isArray(d.produk) || !d.info) throw new Error('Format data tidak dikenal');
   const s = (v, n = 300) => (typeof v === 'string' ? v.slice(0, n) : '');
   const produk = d.produk
-    .filter((p) => p && /^[a-z0-9-]+$/.test(p.id) && p.nama && p.harga > 0)
+    .filter((p) => p && /^[a-z0-9-]+$/.test(p.id) && p.nama && p.harga > 0 && !/^titipan custom/i.test(p.nama)) // baris custom hanya untuk pencatatan admin
     .map((p) => ({
       id: p.id, nama: s(p.nama), varian: s(p.varian), kategori: s(p.kategori), brand: s(p.brand), toko: s(p.toko),
       harga: Math.round(p.harga), request: p.request === true,
@@ -83,10 +83,10 @@ const aman = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
 function halaman(url, env, data, produk, status) {
   const asal = 'https://aprilivia.iqbalfauzan.my.id';
-  const judul = produk ? `${produk.nama} | Jastip Seoul Aprilivia` : status === 404 ? 'Halaman tidak ditemukan | Jastip Seoul Aprilivia' : 'Jastip Seoul Aprilivia | Titip belanja dari Korea';
+  const judul = produk ? `${produk.nama} | Jastip Seoul Aprilivia` : status === 404 ? 'Halaman tidak ditemukan | Jastip Seoul Aprilivia' : url.pathname === '/jastip/custom' ? 'Titip custom dari Seoul | Jastip Seoul Aprilivia' : 'Jastip Seoul Aprilivia | Titip belanja dari Korea';
   const isi = produk
     ? `${produk.request ? 'Contoh harga' : 'Perkiraan harga'} ${rupiah(produk.harga)}, sudah termasuk estimasi pajak impor dan fee. Dibeli langsung di ${produk.toko}.`
-    : 'Titip merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko saat kami di Seoul. Harga sudah termasuk estimasi pajak impor dan fee.';
+    : 'Punya barang incaran di Korea? Kirim link atau fotonya. Kami cek stok, izin, dan harganya dulu, lalu kami cari saat di Seoul.';
   const ganti = {
     JUDUL: aman(judul), DESKRIPSI: aman(isi), URL: aman(asal + url.pathname),
     GAMBAR: aman((produk && produk.gambar) || `${asal}/jastip/assets/og.jpg`),

@@ -1,4 +1,4 @@
-import { rupiah, tanggal, rentang, pilihanVarian, bisaDipesan, labelStok, cocokkan, nomorWa, nomorPesanan, pesanWa } from './data.js';
+import { rupiah, tanggal, rentang, pilihanVarian, bisaDipesan, labelStok, cocokkan, nomorWa, nomorPesanan, pesanWa, bisaCustom, cekIzin, tautanSah } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const e = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -30,7 +30,7 @@ const simpanTas = () => {
 };
 const samakan = () => {
   const c = cocokkan(tas, kat);
-  tas = c.baris.map(({ id, nama, varian, detail, qty, harga }) => ({ id, nama, varian, detail, qty, harga }));
+  tas = c.baris.map(({ produk, maks, ...x }) => x);
   simpanTas();
   return c;
 };
@@ -38,6 +38,34 @@ function kabar(t) {
   const p = $('#pesan'); p.innerHTML = t; p.classList.add('ada');
   clearTimeout(kabar.t); kabar.t = setTimeout(() => p.classList.remove('ada'), 4500);
 }
+
+/* ---------- Titipan custom ---------- */
+const DRAF = 'jastip-draf';
+let draf = { nama: '', link: '', detail: '', batas: '', foto: false, qty: 1, ...baca(DRAF, {}) }, sunting = -1;
+const simpanDraf = () => tulis(DRAF, draf);
+const kosongkanDraf = () => { draf = { nama: '', link: '', detail: '', batas: '', foto: false, qty: 1 }; simpanDraf(); };
+const izinHtml = (t) => { const z = cekIzin(t); return z ? `<b>${z.hasil === 'tolak' ? 'Tidak bisa dititip.' : 'Perlu kami cek dulu.'}</b> ${z.pesan}` : ''; };
+const sisaCustom = () => Math.max(0, kat.info.sisaKuota - tas.reduce((a, b, n) => a + (n === sunting ? 0 : b.qty), 0));
+function formCustom() {
+  if (!bisaCustom(kat.info)) return `<div class="cst"><h2>${kat.info.status === 'tutup' ? 'Titipan periode ini sudah ditutup' : 'Kuota sudah penuh'}</h2><p class="ket">Katalognya masih bisa dilihat.</p></div>`;
+  const ganti = sunting >= 0, maks = Math.max(1, sisaCustom()), izin = izinHtml(`${draf.nama} ${draf.detail}`);
+  return `<form class="cst" id="custom" novalidate data-maks="${maks}"><h2>${ganti ? 'Ubah titipan' : 'Titipan custom'}</h2>
+  <label class="isian"><span>Barang yang kamu cari</span><input name="nama" maxlength="120" autocomplete="off" placeholder="Contoh: photocard Jake" value="${e(draf.nama)}"><em></em></label>
+  <p class="izin" id="izin" role="status"${izin ? '' : ' hidden'}>${izin}</p>
+  <label class="isian"><span>Link referensi</span><input name="link" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="800" placeholder="Tempel link toko, Instagram, atau X" value="${e(draf.link)}"><em></em></label>
+  <label class="cek"><input type="checkbox" name="foto"${draf.foto ? ' checked' : ''}><span>Aku punya fotonya, nanti kukirim di chat WhatsApp</span></label>
+  <label class="isian"><span>Versi, member, atau warna <i>opsional</i></span><input name="detail" maxlength="160" autocomplete="off" value="${e(draf.detail)}"></label>
+  <div class="cst-b"><label class="isian"><span>Batas harga per barang <i>opsional</i></span><span class="rp"><b>Rp</b><input name="batas" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="300.000" value="${e(draf.batas)}"></span></label>
+  <div class="isian"><span>Jumlah</span><div id="aturc">${pengatur(Math.min(draf.qty, maks), maks, 'Jumlah')}</div></div></div>
+  <button class="tbl" type="submit">${ganti ? 'Simpan perubahan' : 'Masukkan titipan'}</button></form>`;
+}
+const BISA = `<div class="bisa"><p><b>Bisa dititip</b> Photocard, stiker, poster, album, buku, stationery, kuas dan puff rias, jepit rambut.</p><p><b>Tidak bisa</b> Skincare, kosmetik, makanan, obat, boneka, pakaian, dan elektronik, karena butuh izin impor.</p></div>`;
+const AJAK = {
+  buka: 'Kirim link atau fotonya. Kami cek stok, izin, dan harganya dulu, lalu kami cari di Hongdae dan Myeongdong. Kamu bayar setelah setuju dengan harganya.',
+  minat: 'Kirim link atau fotonya. Kami cek stok, izin, dan harganya dulu, lalu kami cari di Hongdae dan Myeongdong. Sekarang belum perlu bayar.',
+  tutup: 'Pemesanan periode ini sudah selesai. Katalognya masih bisa kamu lihat.',
+};
+const customHlm = () => `<section class="hero dua-kol"><div><h1>${sunting >= 0 ? 'Ubah titipanmu' : 'Mau barang apa dari Seoul?'}</h1><p>${AJAK[kat.info.status]}</p></div>${formCustom()}<div class="info">${BISA}</div></section>`;
 
 /* ---------- Potongan tampilan ---------- */
 const NAMA_KATEGORI = {
@@ -54,16 +82,17 @@ const GAMBAR = {
   kuas: '<path d="M44 52h12v32a6 6 0 0 1-12 0z"/><path d="M42 40h16v12H42z"/><path d="M42 40c-6-12 0-22 8-28 8 6 14 16 8 28"/>',
   puff: '<path d="M50 18c10 0 32 36 30 48-2 14-58 14-60 0-2-12 20-48 30-48Z"/><path d="M36 62c8 5 20 5 28 0"/>',
   jepit: '<path d="M18 60c4-24 18-34 32-34s28 10 32 34"/><path d="M18 60h64M26 60v14M38 60v16M50 60v16M62 60v16M74 60v14"/><circle cx="50" cy="26" r="6"/>',
+  custom: '<rect x="16" y="18" width="50" height="60" rx="3"/><path d="M26 34h30M26 46h30M26 58h16"/><circle cx="66" cy="62" r="14"/><path d="m76 72 12 12"/>',
   memo: '<path d="M24 20h52v46L62 82H24z"/><path d="M76 66H62v16M34 34h32M34 46h32M34 58h18"/>',
 };
 const jenis = (p) => {
-  const t = (p.nama + ' ' + p.kategori).toLowerCase();
-  return /kuas/.test(t) ? 'kuas' : /puff/.test(t) ? 'puff' : /rambut/.test(t) ? 'jepit' : /album/.test(t) ? 'album' : /memo|stationery/.test(t) ? 'memo' : /sticker|stiker/.test(t) ? 'stiker' : /strap/.test(t) ? 'strap' : /stand/.test(t) ? 'stand' : 'kartu';
+  const t = (p.nama + ' ' + (p.kategori || '')).toLowerCase();
+  return p.custom ? 'custom' : /kuas/.test(t) ? 'kuas' : /puff/.test(t) ? 'puff' : /rambut/.test(t) ? 'jepit' : /album/.test(t) ? 'album' : /memo|stationery/.test(t) ? 'memo' : /sticker|stiker/.test(t) ? 'stiker' : /strap/.test(t) ? 'strap' : /stand/.test(t) ? 'stand' : 'kartu';
 };
 const label = (n) => (n.match(/^(KPop Demon Hunters|THE BOYZ|Mark Lee|Daiso Korea)/) || [n.split(' ')[0]])[0];
 const foto = (p, besar) => p.gambar
   ? `<img src="${e(p.gambar)}" alt="${e(p.nama)}" width="800" height="1000" ${besar ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-  : `<div class="ubin u${[...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4}"><span>${e(label(p.nama))}</span><svg viewBox="0 0 100 100" aria-hidden="true">${GAMBAR[jenis(p)]}</svg></div>`;
+  : `<div class="ubin u${[...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4}"><span>${p.custom ? 'Custom' : e(label(p.nama))}</span><svg viewBox="0 0 100 100" aria-hidden="true">${GAMBAR[jenis(p)]}</svg></div>`;
 const harga = (p) => `${p.request ? '<small>contoh</small> ' : ''}${rupiah(p.harga)}`;
 
 const kartu = (p) => `<li class="kartu${bisaDipesan(p, kat.info) ? '' : ' mati'}"><a href="/jastip/produk/${p.id}" data-r>
@@ -86,15 +115,10 @@ const BAR = {
   minat: () => 'PO belum dibuka. Kirim minat dulu, belum perlu bayar.',
   tutup: () => 'PO periode ini sudah ditutup. Terima kasih sudah menitip.',
 };
-const STATUS_HERO = {
-  buka: (i) => `Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Kuotanya ${i.kuota} barang saja, jadi bagasi dan perhatian kami cukup untuk semuanya.`,
-  minat: (i) => `Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Sekarang kami sedang mengecek stok; pilih barang yang kamu mau dan kami kabari saat PO dibuka. Kuotanya ${i.kuota} barang.`,
-  tutup: () => 'Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Pemesanan periode ini sudah selesai; katalog masih bisa dilihat.',
-};
 const LANGKAH = {
-  buka: [['Pilih barang', 'Tentukan varian dan jumlah, lalu masukkan ke keranjang.'], ['Kirim lewat WhatsApp', 'Isi nama dan nomor. Pesan pesanan tersusun otomatis; kamu tinggal menekan kirim.'], ['Tunggu konfirmasi', 'Kami memastikan stok dan harga pastinya. Pembayaran dilakukan setelah itu.'], ['Terima barang', 'Kami belanja di Seoul, mengirim foto barang, lalu mengirim paketnya dari Indonesia.']],
+  buka: [['Kirim referensi atau pilih dari katalog', 'Tulis barang incaranmu dengan link atau foto, atau ambil yang sudah ada di katalog.'], ['Kirim lewat WhatsApp', 'Isi nama dan nomor. Pesan pesanan tersusun otomatis; kamu tinggal menekan kirim.'], ['Tunggu konfirmasi', 'Kami memastikan stok dan harga pastinya. Pembayaran dilakukan setelah itu.'], ['Terima barang', 'Kami belanja di Seoul, mengirim foto barang, lalu mengirim paketnya dari Indonesia.']],
 };
-LANGKAH.minat = [['Pilih barang', 'Tentukan varian dan jumlah, lalu masukkan ke keranjang.'], ['Kirim minat lewat WhatsApp', 'Isi nama dan nomor. Pesannya tersusun otomatis. Belum perlu bayar.'], ['Kami kabari saat PO dibuka', 'Stok dan harga pasti dikonfirmasi dulu, baru kamu memutuskan jadi atau tidak.'], ['Terima barang', 'Kami belanja di Seoul, mengirim foto barang, lalu mengirim paketnya dari Indonesia.']];
+LANGKAH.minat = [['Kirim referensi atau pilih dari katalog', 'Tulis barang incaranmu dengan link atau foto, atau ambil yang sudah ada di katalog.'], ['Kirim minat lewat WhatsApp', 'Isi nama dan nomor. Pesannya tersusun otomatis. Belum perlu bayar.'], ['Kami kabari saat PO dibuka', 'Stok dan harga pasti dikonfirmasi dulu, baru kamu memutuskan jadi atau tidak.'], ['Terima barang', 'Kami belanja di Seoul, mengirim foto barang, lalu mengirim paketnya dari Indonesia.']];
 LANGKAH.tutup = LANGKAH.buka;
 
 const tunggui = `<div class="muat" aria-busy="true"><p>Mengambil katalog terbaru…</p><ul class="rak">${'<li class="kartu"><div class="foto"></div><i></i><i></i></li>'.repeat(4)}</ul></div>`;
@@ -107,8 +131,8 @@ function beranda() {
   const i = kat.info, siap = kat.produk.filter((p) => bisaDipesan(p, i)), unggul = (siap.length ? siap : kat.produk).slice(0, 4);
   const lain = kat.produk.filter((p) => !unggul.includes(p)).slice(0, 4);
   const jum = {}; kat.produk.forEach((p) => { const k = kategori(p.kategori); jum[k] = (jum[k] || 0) + 1; });
-  return `<section class="hero"><h1>Titip belanja<br>dari Seoul</h1><p>${STATUS_HERO[i.status](i)}</p><a class="tbl" href="/jastip/katalog" data-r>Lihat Katalog</a>${rute(i)}</section>
-  ${unggul.length ? `<section><div class="jdl"><h2>Pilihan kami</h2><a href="/jastip/katalog" data-r>Semua barang</a></div>${rak(unggul)}</section>
+  return `<section class="hero"><div class="dua-kol"><div><h1>Mau barang apa dari Seoul?</h1><p>${AJAK[i.status]}</p></div>${formCustom()}<div class="info">${BISA}<a class="ke-kat" href="/jastip/katalog" data-r>Belum punya incaran? Lihat ${kat.produk.length} barang di katalog</a></div></div>${rute(i)}</section>
+  ${unggul.length ? `<section><div class="jdl"><h2>Pilihan dari katalog</h2><a href="/jastip/katalog" data-r>Semua barang</a></div>${rak(unggul)}</section>
   <section class="kat"><h2>Kategori</h2><ul>${Object.entries(jum).map(([k, n]) => `<li><a href="/jastip/katalog?kategori=${encodeURIComponent(k)}" data-r><span>${e(k)}</span><i>${n}</i></a></li>`).join('')}</ul></section>
   ${lain.length ? `<section><div class="jdl"><h2>Di katalog juga ada</h2></div>${rak(lain)}</section>` : ''}` : '<section class="kosong"><h2>Katalog sedang disiapkan</h2><p>Belum ada barang yang ditawarkan. Coba lihat lagi nanti.</p></section>'}
   <section class="cara" id="cara"><h2>Cara pesan</h2><ol>${LANGKAH[i.status].map((l) => `<li><h3>${l[0]}</h3><p>${l[1]}</p></li>`).join('')}</ol></section>
@@ -156,16 +180,21 @@ function produkHlm(id) {
   ${lain.length ? `<section><div class="jdl"><h2>Sejenis</h2></div>${rak(lain)}</section>` : ''}</article>`;
 }
 
-const kosongTas = `<section class="kosong"><h1>Keranjangmu masih kosong</h1><p>Pilih barang dari katalog, lalu kirim lewat WhatsApp.</p><a class="tbl" href="/jastip/katalog" data-r>Lihat Katalog</a></section>`;
+const kosongTas = `<section class="kosong"><h1>Keranjangmu masih kosong</h1><p>Titip barang dari referensimu sendiri, atau pilih dari katalog.</p><div class="dua"><a class="tbl" href="/jastip/custom" data-r>Titip Custom</a><a class="tbl garis" href="/jastip/katalog" data-r>Lihat Katalog</a></div></section>`;
 const catat = (l) => (l.length ? `<ul class="ubah" role="alert">${l.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : '');
+
+const rincian = (b) => [b.detail, b.foto && 'foto menyusul di chat', b.batasHarga && `maks. ${rupiah(b.batasHarga)}`].filter(Boolean).join(', ');
+const barisCustom = (b, n) => `<li data-n="${n}" data-maks="${b.maks}"><div class="foto">${foto({ ...b, id: 'custom' })}</div><div><h2>${e(b.nama)}</h2>${rincian(b) ? `<p class="ket">${e(rincian(b))}</p>` : ''}${b.link ? `<p class="ket potong"><a href="${e(b.link)}" target="_blank" rel="noopener nofollow">${e(b.link.replace(/^https?:\/\/(www\.)?/, ''))}</a></p>` : ''}
+  <div class="brs">${pengatur(b.qty, b.maks, `Jumlah ${e(b.nama)}`)}<b class="nanti">Harga dicek dulu</b></div><button type="button" class="buang" data-sunting>Ubah<span class="sr"> ${e(b.nama)}</span></button> <button type="button" class="buang" data-buang>Hapus<span class="sr"> ${e(b.nama)}</span></button></div></li>`;
+const totalHtml = (c) => `${c.custom ? `<p><span>Barang custom, ${c.custom}</span><span>harga dicek dulu</span></p>` : ''}${c.total ? `<p class="b"><span>Total estimasi${c.custom ? ' katalog' : ''}</span><span>${rupiah(c.total)}</span></p>` : ''}`;
 
 function keranjangHlm(perubahan = []) {
   const c = samakan(), ubah = [...perubahan, ...c.perubahan];
   if (!c.baris.length) return catat(ubah) + kosongTas;
-  return `<section class="krj"><h1>Keranjang</h1>${catat(ubah)}<ul class="isi">${c.baris.map((b, n) => { const o = pilihanVarian(b.produk.varian); return `<li data-n="${n}" data-maks="${b.maks}"><a class="foto" href="/jastip/produk/${b.id}" data-r tabindex="-1" aria-hidden="true">${foto(b.produk)}</a><div><h2><a href="/jastip/produk/${b.id}" data-r>${e(b.nama)}</a></h2>
+  return `<section class="krj"><h1>Keranjang</h1>${catat(ubah)}<ul class="isi">${c.baris.map((b, n) => { if (b.custom) return barisCustom(b, n); const o = pilihanVarian(b.produk.varian); return `<li data-n="${n}" data-maks="${b.maks}"><a class="foto" href="/jastip/produk/${b.id}" data-r tabindex="-1" aria-hidden="true">${foto(b.produk)}</a><div><h2><a href="/jastip/produk/${b.id}" data-r>${e(b.nama)}</a></h2>
   ${o.length ? `<label class="pilih"><span class="sr">Varian ${e(b.nama)}</span><select data-var>${o.map((v) => `<option${v === b.varian ? ' selected' : ''}>${e(v)}</option>`).join('')}</select></label>` : ''}${b.detail ? `<p class="ket">${e(b.detail)}</p>` : ''}
   <div class="brs">${pengatur(b.qty, b.maks, `Jumlah ${e(b.nama)}`)}<b>${rupiah(b.harga * b.qty)}</b></div><button type="button" class="buang" data-buang>Hapus<span class="sr"> ${e(b.nama)}</span></button></div></li>`; }).join('')}</ul>
-  <div class="tot"><p><span>Subtotal, ${c.unit} barang</span><span>${rupiah(c.total)}</span></p><p><span>Ongkir dalam negeri</span><span>dihitung nanti</span></p><p class="b"><span>Total estimasi</span><span>${rupiah(c.total)}</span></p><a class="tbl" href="/jastip/checkout" data-r>Lanjut isi data</a></div></section>`;
+  <div class="tot">${c.total ? `<p><span>Subtotal, ${c.unit - c.custom} barang</span><span>${rupiah(c.total)}</span></p>` : ''}<p><span>Ongkir dalam negeri</span><span>dihitung nanti</span></p>${totalHtml(c)}<a class="tbl" href="/jastip/checkout" data-r>Lanjut isi data</a><a class="tbl garis" href="/jastip/custom" data-r>Tambah titipan custom</a></div></section>`;
 }
 
 function checkoutHlm(perubahan = []) {
@@ -179,23 +208,24 @@ function checkoutHlm(perubahan = []) {
   <label class="isian"><span>Catatan <i>opsional</i></span><textarea name="catatan" rows="3" maxlength="400"></textarea></label>
   <button class="tbl" type="submit">${awal.wa ? (pesan ? 'Pesan Sekarang via WhatsApp' : 'Kirim Minat via WhatsApp') : 'Salin Pesan'}</button>
   <p class="ket">${awal.wa ? 'WhatsApp akan terbuka dengan pesan yang sudah tersusun.' : 'Pesan disalin, lalu kirim ke admin Aprilivia lewat chat.'} ${pesan ? 'Pesanan baru berlaku setelah kami konfirmasi.' : 'Ini belum pesanan dan belum ada pembayaran.'}</p></form>
-  <aside><h2>Ringkasan</h2><ul>${c.baris.map((x) => `<li><span>${e(x.nama)}<small>${[x.varian, x.detail].filter(Boolean).map(e).join(', ')}${x.varian || x.detail ? ', ' : ''}${x.qty} × ${rupiah(x.harga)}</small></span><b>${rupiah(x.harga * x.qty)}</b></li>`).join('')}</ul><p class="b"><span>Total estimasi</span><span>${rupiah(c.total)}</span></p><p class="ket">Belum termasuk ongkir dalam negeri.</p></aside></div></section>`;
+  <aside><h2>Ringkasan</h2><ul>${c.baris.map((x) => x.custom ? `<li><span>${e(x.nama)}<small>${[e(rincian(x)), `${x.qty} barang`].filter(Boolean).join(', ')}</small></span><b class="nanti">dicek dulu</b></li>` : `<li><span>${e(x.nama)}<small>${[x.varian, x.detail].filter(Boolean).map(e).join(', ')}${x.varian || x.detail ? ', ' : ''}${x.qty} × ${rupiah(x.harga)}</small></span><b>${rupiah(x.harga * x.qty)}</b></li>`).join('')}</ul>${totalHtml(c)}<p class="ket">Belum termasuk ongkir dalam negeri.</p></aside></div></section>`;
 }
 
 /* ---------- Rute dan gambar ulang ---------- */
-const JUDUL = { katalog: 'Katalog', keranjang: 'Keranjang', checkout: 'Kirim pesanan' };
+const JUDUL = { custom: 'Titip custom', katalog: 'Katalog', keranjang: 'Keranjang', checkout: 'Kirim pesanan' };
 function gambar(perubahan) {
   const [, , hal = '', id = ''] = location.pathname.split('/');
   if (!kat) { isi.innerHTML = gagal ? galat : tunggui; return; }
   const i = kat.info, bar = $('#bar');
   bar.hidden = false; bar.textContent = BAR[i.status](i);
-  const peta = { '': beranda, katalog: katalogHlm, produk: () => produkHlm(id), keranjang: () => keranjangHlm(perubahan), checkout: () => checkoutHlm(perubahan) };
+  if (hal !== 'custom') sunting = -1;
+  const peta = { '': beranda, custom: customHlm, katalog: katalogHlm, produk: () => produkHlm(id), keranjang: () => keranjangHlm(perubahan), checkout: () => checkoutHlm(perubahan) };
   isi.innerHTML = peta[hal] ? peta[hal]() : `<section class="kosong"><h1>Halaman tidak ditemukan</h1><p>Alamatnya mungkin salah ketik.</p><a class="tbl" href="/jastip" data-r>Ke halaman utama</a></section>`;
   const p = hal === 'produk' && kat.produk.find((x) => x.id === id);
   document.title = `${p ? p.nama + ' | ' : JUDUL[hal] ? JUDUL[hal] + ' | ' : ''}Jastip Seoul Aprilivia`;
   document.body.dataset.hal = hal || 'beranda';
   const w = kat.dibaca && new Date(kat.dibaca);
-  $('#kaki').innerHTML = `<p class="merek"><b>Aprilivia</b><span>Jastip Seoul</span></p><p>Titipan dibeli langsung di toko di Seoul dan dilaporkan ke bea cukai sesuai aturan. Alat kecantikan dijual tanpa isi kosmetik. Skincare, makanan, dan boneka tidak kami terima karena butuh izin.</p><p class="kcl">${w ? `Data katalog per ${w.toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB.${kat.basi ? ' Pembaruan terakhir gagal, jadi data ini mungkin sedikit tertinggal.' : ''}` : ''}</p>`;
+  $('#kaki').innerHTML = `<p class="merek"><b>Aprilivia</b><span>Jastip Seoul</span></p><p>Titipan dibeli langsung di toko di Seoul dan dilaporkan ke bea cukai sesuai aturan. Alat kecantikan dijual tanpa isi kosmetik. Skincare, makanan, dan boneka tidak kami terima karena butuh izin. Titipan custom hanya kami beli setelah stok, izin, dan harganya jelas.</p><p class="kcl">${w ? `Data katalog per ${w.toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB.${kat.basi ? ' Pembaruan terakhir gagal, jadi data ini mungkin sedikit tertinggal.' : ''}` : ''}</p>`;
 }
 function bacaAlamat() {
   if (location.pathname.endsWith('/katalog')) {
@@ -222,6 +252,11 @@ document.addEventListener('click', async (ev) => {
   else if ('hapus' in t.dataset) { saring = { q: '', k: '', u: saring.u }; alamat(); gambar(); }
   else if ('ulang' in t.dataset) { gagal = false; gambar(); muat(); }
   else if (t.dataset.q) ubahJumlah(t);
+  else if ('sunting' in t.dataset) {
+    const n = +t.closest('li').dataset.n, x = tas[n];
+    draf = { nama: x.nama, link: x.link, detail: x.detail, batas: x.batasHarga ? rupiah(x.batasHarga).slice(2) : '', foto: x.foto, qty: x.qty }; simpanDraf(); sunting = n;
+    pergi('/jastip/custom');
+  }
   else if ('buang' in t.dataset) { tas.splice(+t.closest('li').dataset.n, 1); simpanTas(); gambar(); }
   else if ('kosongkan' in t.dataset) { tas = []; simpanTas(); pergi('/jastip'); }
   else if ('bagi' in t.dataset) {
@@ -232,6 +267,8 @@ document.addEventListener('click', async (ev) => {
 function ubahJumlah(t) {
   const li = t.closest('li[data-n]');
   if (li) { const n = +li.dataset.n, q = +t.dataset.q; tas[n].qty = Math.min(Math.max(1, tas[n].qty + q), +li.dataset.maks); simpanTas(); gambar(); $(`li[data-n="${n}"] [data-q="${q}"]:not(:disabled)`)?.focus(); return; }
+  const c = t.closest('#custom');
+  if (c) { draf.qty = Math.min(Math.max(1, draf.qty + +t.dataset.q), +c.dataset.maks); simpanDraf(); $('#aturc').innerHTML = pengatur(draf.qty, +c.dataset.maks, 'Jumlah'); $(`#aturc [data-q="${t.dataset.q}"]:not(:disabled)`)?.focus(); return; }
   const f = $('#beli'), n = Math.min(Math.max(1, +$('output', f).textContent + +t.dataset.q), +f.dataset.maks);
   $('#atur').innerHTML = pengatur(n, +f.dataset.maks, 'Jumlah'); $(`#atur [data-q="${t.dataset.q}"]:not(:disabled)`)?.focus();
 }
@@ -243,7 +280,14 @@ function alamat() {
   history.replaceState(null, '', '/jastip/katalog' + (s.size ? '?' + s : ''));
 }
 function terapkan() { alamat(); $('#hasil').innerHTML = daftarHasil(); }
-document.addEventListener('input', (ev) => { if (ev.target.getAttribute('aria-invalid') === 'true') { ev.target.setAttribute('aria-invalid', 'false'); ev.target.parentNode.querySelector('em').textContent = ''; } if (ev.target.id === 'q') { saring.q = ev.target.value; terapkan(); } });
+document.addEventListener('input', (ev) => { if (ev.target.getAttribute('aria-invalid') === 'true') { ev.target.setAttribute('aria-invalid', 'false'); ev.target.parentNode.querySelector('em').textContent = ''; } if (ev.target.form?.id === 'custom') {
+    const x = ev.target;
+    if (x.name === 'batas') x.value = x.value.replace(/\D/g, '').replace(/^0+/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+    draf[x.name] = x.type === 'checkbox' ? x.checked : x.value; simpanDraf();
+    if (x.name === 'foto') { const l = x.form.elements.link; l.setAttribute('aria-invalid', 'false'); l.parentNode.querySelector('em').textContent = ''; }
+    const z = izinHtml(`${draf.nama} ${draf.detail}`), k = $('#izin'); if (k.innerHTML !== z) { k.innerHTML = z; k.hidden = !z; }
+  }
+  if (ev.target.id === 'q') { saring.q = ev.target.value; terapkan(); } });
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'u') { saring.u = ev.target.value; terapkan(); }
   else if ('var' in ev.target.dataset) {
@@ -264,8 +308,25 @@ document.addEventListener('submit', async (ev) => {
     if (muatan < 1) return kabar('Jumlah maksimal barang ini sudah ada di keranjang. <a href="/jastip/keranjang" data-r>Buka keranjang</a>');
     if (ada) ada.qty += muatan; else tas.push({ id: p.id, nama: p.nama, varian, detail, qty: muatan, harga: p.harga });
     simpanTas(); kabar(`${muatan} barang masuk keranjang. <a href="/jastip/keranjang" data-r>Buka keranjang</a>`);
-  } else if (f.id === 'kirim') kirim(f);
+  } else if (f.id === 'custom') titip(f);
+  else if (f.id === 'kirim') kirim(f);
 });
+
+function titip(f) {
+  const nama = draf.nama.trim(), link = tautanSah(draf.link), izin = cekIzin(`${draf.nama} ${draf.detail}`);
+  const salah = {
+    nama: nama.length < 3 ? 'Tulis nama barangnya dulu.' : izin?.hasil === 'tolak' ? izin.pesan : '',
+    link: draf.link.trim() && !link ? 'Link-nya belum benar. Contoh: https://withmuu.com/…' : !link && !draf.foto ? 'Tempel link-nya, atau centang kalau kamu punya fotonya.' : '',
+  };
+  for (const k of ['nama', 'link']) { const x = f.elements[k]; x.setAttribute('aria-invalid', !!salah[k]); x.parentNode.querySelector('em').textContent = salah[k]; }
+  const s = ['nama', 'link'].find((k) => salah[k]);
+  if (s) return f.elements[s].focus();
+  if (sisaCustom() < 1) return kabar('Kuota di keranjangmu sudah penuh. <a href="/jastip/keranjang" data-r>Buka keranjang</a>');
+  const x = { id: 'custom', custom: true, nama, varian: '', detail: draf.detail.trim(), link, foto: draf.foto, batasHarga: +draf.batas.replace(/\D/g, '') || 0, qty: Math.min(draf.qty, sisaCustom()), harga: 0 };
+  if (sunting >= 0 && tas[sunting]?.custom) tas[sunting] = x; else tas.push(x);
+  const baru = sunting < 0; sunting = -1; kosongkanDraf(); simpanTas(); pergi('/jastip/keranjang');
+  kabar(baru ? 'Titipan masuk keranjang. Lanjutkan supaya sampai ke kami.' : 'Titipan diperbarui.');
+}
 
 async function kirim(f) {
   const d = Object.fromEntries(new FormData(f)), wa = nomorWa(d.wa);

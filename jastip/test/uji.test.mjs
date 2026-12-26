@@ -1,7 +1,7 @@
 // node --test jastip/test
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cocokkan, pilihanVarian, bisaDipesan, nomorWa, pesanWa, rentang } from '../public/jastip/assets/data.js';
+import { cocokkan, pilihanVarian, bisaDipesan, nomorWa, pesanWa, rentang, cekIzin, tautanSah, bisaCustom } from '../public/jastip/assets/data.js';
 
 const info = { status: 'buka', sisaKuota: 5, kuota: 25 };
 const p = (x) => ({ id: 'prd-001', nama: 'Stiker', varian: 'A / B', harga: 100000, stok: 'tersedia', sisa: 3, request: false, ...x });
@@ -34,3 +34,18 @@ test('pesan WhatsApp', () => {
   assert.match(m, /PESANAN JASTIP SEOUL/); assert.match(m, /Nama: Sari\n/); assert.match(m, /@sari\n/); assert.match(m, /2 x Rp100\.000 = Rp200\.000/);
 });
 test('rentang tanggal', () => { assert.equal(rentang('2027-02-06', '2027-02-07'), '6–7 Februari'); assert.equal(rentang('2027-02-06', '2027-02-06'), '6 Februari'); });
+test('custom: kuota, tanpa harga, dan tautan aman', () => {
+  const kc = { custom: true, id: 'custom', nama: 'Photocard Jake', link: 'withmuu.com/a_b?x=1', qty: 4, batasHarga: 300000, foto: true };
+  const c = cocokkan([k({ qty: 2 }), kc], { info, produk: [p()] });
+  assert.equal(c.unit, 5); assert.equal(c.custom, 3); assert.equal(c.total, 200000); assert.equal(c.baris[1].link, 'https://withmuu.com/a_b?x=1');
+  const m = pesanWa({ nomor: 'W', pembeli: { nama: 'S', wa: '628' }, baris: c.baris, total: c.total, status: 'minat' });
+  assert.match(m, /\[CUSTOM\] Photocard Jake/); assert.match(m, /a_b\?x=1/); assert.match(m, /Batas harga: Rp300\.000 per barang/); assert.match(m, /barang katalog: Rp200\.000/); assert.match(m, /3 barang custom menunggu/);
+  assert.equal(cocokkan([kc], { info: { ...info, status: 'tutup' }, produk: [] }).baris.length, 0); assert.equal(bisaCustom({ status: 'minat', sisaKuota: 0 }), false);
+  for (const t of ['javascript:alert(1)', 'data:text/html,x', 'bukan link', '', 'abc']) assert.equal(tautanSah(t), '');
+  assert.equal(tautanSah('Lihat ini https://x.com/a/1 bagus'), 'https://x.com/a/1');
+});
+test('custom: cek izin', () => {
+  for (const t of ['Serum Anua', 'sunscreen', 'Lip tint Romand', 'snack Korea']) assert.equal(cekIzin(t).hasil, 'tolak', t);
+  for (const t of ['hoodie SKZ', 'lightstick BTS', 'boneka SKZOO', 'keyring akrilik']) assert.equal(cekIzin(t).hasil, 'cek', t);
+  for (const t of ['photocard Jake', 'Cushion puff Sanrio', 'lightstick deco sticker', 'album CORTIS', 'HYUNA Lip & Hip']) assert.equal(cekIzin(t), null, t);
+});
