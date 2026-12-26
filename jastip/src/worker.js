@@ -86,7 +86,7 @@ function halaman(url, env, data, produk, status) {
   const judul = produk ? `${produk.nama} | Jastip Seoul Aprilivia` : status === 404 ? 'Halaman tidak ditemukan | Jastip Seoul Aprilivia' : 'Jastip Seoul Aprilivia | Titip belanja dari Korea';
   const isi = produk
     ? `${produk.request ? 'Contoh harga' : 'Perkiraan harga'} ${rupiah(produk.harga)}, sudah termasuk estimasi pajak impor dan fee. Dibeli langsung di ${produk.toko}.`
-    : 'Titip merchandise K-pop resmi, dibeli langsung di toko saat kami di Seoul. Harga sudah termasuk estimasi pajak impor dan fee.';
+    : 'Titip merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko saat kami di Seoul. Harga sudah termasuk estimasi pajak impor dan fee.';
   const ganti = {
     JUDUL: aman(judul), DESKRIPSI: aman(isi), URL: aman(asal + url.pathname),
     GAMBAR: aman((produk && produk.gambar) || `${asal}/jastip/assets/og.jpg`),

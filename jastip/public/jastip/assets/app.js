@@ -40,7 +40,10 @@ function kabar(t) {
 }
 
 /* ---------- Potongan tampilan ---------- */
-const NAMA_KATEGORI = { 'Barang cetakan': 'Kartu & stiker', 'Aksesori plastik': 'Aksesori' };
+const NAMA_KATEGORI = {
+  'Barang cetakan': 'Kartu & stiker', 'Aksesori plastik': 'Aksesori',
+  'Kuas rias (tanpa kosmetik)': 'Alat kecantikan', 'Puff rias (tanpa kosmetik)': 'Alat kecantikan', 'Aksesori rambut plastik': 'Alat kecantikan',
+};
 const kategori = (k) => NAMA_KATEGORI[k] || k;
 const GAMBAR = {
   stiker: '<path d="M22 14h44l12 12v60H22z"/><path d="M66 14v12h12"/><path d="m50 38 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>',
@@ -48,15 +51,19 @@ const GAMBAR = {
   strap: '<path d="M50 12c-14 0-18 12-10 20l10 8 10-8c8-8 4-20-10-20Z"/><circle cx="50" cy="45" r="4"/><rect x="32" y="50" width="36" height="42" rx="3"/><rect x="38" y="56" width="24" height="30"/>',
   stand: '<path d="M30 78V24a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v54"/><path d="M18 78h64v8H18z"/><circle cx="50" cy="38" r="8"/><path d="M36 66c0-16 28-16 28 0"/>',
   album: '<rect x="16" y="20" width="52" height="60"/><path d="M24 20v60"/><path d="M68 28a22 22 0 1 1 0 44"/><circle cx="72" cy="50" r="5"/>',
+  kuas: '<path d="M44 52h12v32a6 6 0 0 1-12 0z"/><path d="M42 40h16v12H42z"/><path d="M42 40c-6-12 0-22 8-28 8 6 14 16 8 28"/>',
+  puff: '<path d="M50 18c10 0 32 36 30 48-2 14-58 14-60 0-2-12 20-48 30-48Z"/><path d="M36 62c8 5 20 5 28 0"/>',
+  jepit: '<path d="M18 60c4-24 18-34 32-34s28 10 32 34"/><path d="M18 60h64M26 60v14M38 60v16M50 60v16M62 60v16M74 60v14"/><circle cx="50" cy="26" r="6"/>',
   memo: '<path d="M24 20h52v46L62 82H24z"/><path d="M76 66H62v16M34 34h32M34 46h32M34 58h18"/>',
 };
 const jenis = (p) => {
   const t = (p.nama + ' ' + p.kategori).toLowerCase();
-  return /album/.test(t) ? 'album' : /memo|stationery/.test(t) ? 'memo' : /sticker|stiker/.test(t) ? 'stiker' : /strap/.test(t) ? 'strap' : /stand/.test(t) ? 'stand' : 'kartu';
+  return /kuas/.test(t) ? 'kuas' : /puff/.test(t) ? 'puff' : /rambut/.test(t) ? 'jepit' : /album/.test(t) ? 'album' : /memo|stationery/.test(t) ? 'memo' : /sticker|stiker/.test(t) ? 'stiker' : /strap/.test(t) ? 'strap' : /stand/.test(t) ? 'stand' : 'kartu';
 };
+const label = (n) => (n.match(/^(KPop Demon Hunters|THE BOYZ|Mark Lee|Daiso Korea)/) || [n.split(' ')[0]])[0];
 const foto = (p, besar) => p.gambar
   ? `<img src="${e(p.gambar)}" alt="${e(p.nama)}" width="800" height="1000" ${besar ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
-  : `<div class="ubin u${[...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4}"><span>${e(p.nama.split(' ')[0])}</span><svg viewBox="0 0 100 100" aria-hidden="true">${GAMBAR[jenis(p)]}</svg></div>`;
+  : `<div class="ubin u${[...p.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 4}"><span>${e(label(p.nama))}</span><svg viewBox="0 0 100 100" aria-hidden="true">${GAMBAR[jenis(p)]}</svg></div>`;
 const harga = (p) => `${p.request ? '<small>contoh</small> ' : ''}${rupiah(p.harga)}`;
 
 const kartu = (p) => `<li class="kartu${bisaDipesan(p, kat.info) ? '' : ' mati'}"><a href="/jastip/produk/${p.id}" data-r>
@@ -80,9 +87,9 @@ const BAR = {
   tutup: () => 'PO periode ini sudah ditutup. Terima kasih sudah menitip.',
 };
 const STATUS_HERO = {
-  buka: (i) => `Merchandise K-pop resmi, dibeli langsung di toko. Kuotanya ${i.kuota} barang saja, jadi bagasi dan perhatian kami cukup untuk semuanya.`,
-  minat: (i) => `Merchandise K-pop resmi, dibeli langsung di toko. Sekarang kami sedang mengecek stok; pilih barang yang kamu mau dan kami kabari saat PO dibuka. Kuotanya ${i.kuota} barang.`,
-  tutup: () => 'Merchandise K-pop resmi, dibeli langsung di toko. Pemesanan periode ini sudah selesai; katalog masih bisa dilihat.',
+  buka: (i) => `Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Kuotanya ${i.kuota} barang saja, jadi bagasi dan perhatian kami cukup untuk semuanya.`,
+  minat: (i) => `Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Sekarang kami sedang mengecek stok; pilih barang yang kamu mau dan kami kabari saat PO dibuka. Kuotanya ${i.kuota} barang.`,
+  tutup: () => 'Merchandise K-pop resmi dan alat kecantikan Korea, dibeli langsung di toko. Pemesanan periode ini sudah selesai; katalog masih bisa dilihat.',
 };
 const LANGKAH = {
   buka: [['Pilih barang', 'Tentukan varian dan jumlah, lalu masukkan ke keranjang.'], ['Kirim lewat WhatsApp', 'Isi nama dan nomor. Pesan pesanan tersusun otomatis; kamu tinggal menekan kirim.'], ['Tunggu konfirmasi', 'Kami memastikan stok dan harga pastinya. Pembayaran dilakukan setelah itu.'], ['Terima barang', 'Kami belanja di Seoul, mengirim foto barang, lalu mengirim paketnya dari Indonesia.']],
@@ -99,10 +106,10 @@ let saring = { q: '', k: '', u: 'pilihan' };
 function beranda() {
   const i = kat.info, siap = kat.produk.filter((p) => bisaDipesan(p, i)), unggul = (siap.length ? siap : kat.produk).slice(0, 4);
   const lain = kat.produk.filter((p) => !unggul.includes(p)).slice(0, 4);
-  const jum = {}; kat.produk.forEach((p) => { jum[p.kategori] = (jum[p.kategori] || 0) + 1; });
+  const jum = {}; kat.produk.forEach((p) => { const k = kategori(p.kategori); jum[k] = (jum[k] || 0) + 1; });
   return `<section class="hero"><h1>Titip belanja<br>dari Seoul</h1><p>${STATUS_HERO[i.status](i)}</p><a class="tbl" href="/jastip/katalog" data-r>Lihat Katalog</a>${rute(i)}</section>
   ${unggul.length ? `<section><div class="jdl"><h2>Pilihan kami</h2><a href="/jastip/katalog" data-r>Semua barang</a></div>${rak(unggul)}</section>
-  <section class="kat"><h2>Kategori</h2><ul>${Object.entries(jum).map(([k, n]) => `<li><a href="/jastip/katalog?kategori=${encodeURIComponent(k)}" data-r><span>${e(kategori(k))}</span><i>${n}</i></a></li>`).join('')}</ul></section>
+  <section class="kat"><h2>Kategori</h2><ul>${Object.entries(jum).map(([k, n]) => `<li><a href="/jastip/katalog?kategori=${encodeURIComponent(k)}" data-r><span>${e(k)}</span><i>${n}</i></a></li>`).join('')}</ul></section>
   ${lain.length ? `<section><div class="jdl"><h2>Di katalog juga ada</h2></div>${rak(lain)}</section>` : ''}` : '<section class="kosong"><h2>Katalog sedang disiapkan</h2><p>Belum ada barang yang ditawarkan. Coba lihat lagi nanti.</p></section>'}
   <section class="cara" id="cara"><h2>Cara pesan</h2><ol>${LANGKAH[i.status].map((l) => `<li><h3>${l[0]}</h3><p>${l[1]}</p></li>`).join('')}</ol></section>
   ${kat.ketentuan.length ? `<section class="tanya" id="tanya"><h2>Ketentuan dan FAQ</h2>${kat.ketentuan.map((t) => `<details><summary>${e(t.judul)}</summary><p>${e(t.isi)}</p></details>`).join('')}</section>` : ''}`;
@@ -110,19 +117,20 @@ function beranda() {
 
 function daftarHasil() {
   const q = saring.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const h = kat.produk.filter((p) => (!saring.k || p.kategori === saring.k) && q.every((w) => `${p.nama} ${p.varian} ${p.brand} ${kategori(p.kategori)} ${p.toko}`.toLowerCase().includes(w)));
+  const h = kat.produk.filter((p) => (!saring.k || kategori(p.kategori) === saring.k) && q.every((w) => `${p.nama} ${p.varian} ${p.brand} ${kategori(p.kategori)} ${p.toko}`.toLowerCase().includes(w)));
   const urut = { murah: (a, b) => a.harga - b.harga, mahal: (a, b) => b.harga - a.harga, nama: (a, b) => a.nama.localeCompare(b.nama) }[saring.u];
   if (urut) h.sort(urut);
   h.sort((a, b) => bisaDipesan(b, kat.info) - bisaDipesan(a, kat.info));
   return h.length ? `<p class="jml">${h.length} barang</p>${rak(h)}` : `<div class="kosong"><h2>Tidak ada yang cocok</h2><p>Coba kata lain, misalnya nama grup, atau hapus saringannya.</p><button class="tbl garis" data-hapus>Hapus saringan</button></div>`;
 }
 function katalogHlm() {
-  const ks = [...new Set(kat.produk.map((p) => p.kategori))];
+  const ks = [...new Set(kat.produk.map((p) => kategori(p.kategori)))];
+  saring.k = kategori(saring.k);
   if (!ks.includes(saring.k)) saring.k = '';
   return `<section class="ktl"><h1>Katalog</h1><p class="ket">Harga perkiraan, sudah termasuk estimasi pajak impor dan fee. Belum termasuk ongkir dalam negeri.</p>
   <div class="alat"><label class="cari"><span class="sr">Cari barang</span><input type="search" id="q" placeholder="Cari grup atau barang" value="${e(saring.q)}" enterkeyhint="search"></label>
   <label class="urut"><span class="sr">Urutkan</span><select id="u">${[['pilihan', 'Pilihan kami'], ['murah', 'Harga terendah'], ['mahal', 'Harga tertinggi'], ['nama', 'Nama A–Z']].map(([v, t]) => `<option value="${v}"${v === saring.u ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
-  <div class="pil" role="group" aria-label="Kategori">${['', ...ks].map((k) => `<button type="button" data-k="${e(k)}" aria-pressed="${k === saring.k}">${k ? e(kategori(k)) : 'Semua'}</button>`).join('')}</div>
+  <div class="pil" role="group" aria-label="Kategori">${['', ...ks].map((k) => `<button type="button" data-k="${e(k)}" aria-pressed="${k === saring.k}">${k ? e(k) : 'Semua'}</button>`).join('')}</div>
   <div id="hasil" aria-live="polite">${daftarHasil()}</div></section>`;
 }
 
@@ -132,7 +140,7 @@ function produkHlm(id) {
   const p = kat.produk.find((x) => x.id === id);
   if (!p) return `<section class="kosong"><h1>Barang ini tidak ada di katalog</h1><p>Mungkin sudah tidak ditawarkan. Barang lain masih bisa kamu lihat.</p><a class="tbl" href="/jastip/katalog" data-r>Lihat Katalog</a></section>`;
   const i = kat.info, opsi = pilihanVarian(p.varian), bisa = bisaDipesan(p, i), maks = Math.min(p.sisa, i.sisaKuota);
-  const lain = kat.produk.filter((x) => x.id !== p.id && x.kategori === p.kategori).slice(0, 4);
+  const lain = kat.produk.filter((x) => x.id !== p.id && kategori(x.kategori) === kategori(p.kategori)).slice(0, 4);
   return `<article class="prd"><a class="balik" href="/jastip/katalog" data-r>Katalog</a><div class="prd-g"><div class="foto">${foto(p, true)}</div>
   <form id="beli" data-id="${p.id}" data-maks="${maks}"><p class="jen">${e(kategori(p.kategori))}</p><h1>${e(p.nama)}</h1><p class="hrg">${harga(p)}</p>
   <p class="ket">${p.request ? 'Harga akhirnya mengikuti harga barang yang kamu cari di toko, dan kami konfirmasi dulu.' : 'Harga perkiraan, sudah termasuk estimasi pajak impor dan fee.'}</p>
@@ -187,7 +195,7 @@ function gambar(perubahan) {
   document.title = `${p ? p.nama + ' | ' : JUDUL[hal] ? JUDUL[hal] + ' | ' : ''}Jastip Seoul Aprilivia`;
   document.body.dataset.hal = hal || 'beranda';
   const w = kat.dibaca && new Date(kat.dibaca);
-  $('#kaki').innerHTML = `<p class="merek"><b>Aprilivia</b><span>Jastip Seoul</span></p><p>Titipan dibeli langsung di toko di Seoul dan dilaporkan ke bea cukai sesuai aturan. Skincare, makanan, dan boneka tidak kami terima karena butuh izin.</p><p class="kcl">${w ? `Data katalog per ${w.toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB.${kat.basi ? ' Pembaruan terakhir gagal, jadi data ini mungkin sedikit tertinggal.' : ''}` : ''}</p>`;
+  $('#kaki').innerHTML = `<p class="merek"><b>Aprilivia</b><span>Jastip Seoul</span></p><p>Titipan dibeli langsung di toko di Seoul dan dilaporkan ke bea cukai sesuai aturan. Alat kecantikan dijual tanpa isi kosmetik. Skincare, makanan, dan boneka tidak kami terima karena butuh izin.</p><p class="kcl">${w ? `Data katalog per ${w.toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })} WIB.${kat.basi ? ' Pembaruan terakhir gagal, jadi data ini mungkin sedikit tertinggal.' : ''}` : ''}</p>`;
 }
 function bacaAlamat() {
   if (location.pathname.endsWith('/katalog')) {
